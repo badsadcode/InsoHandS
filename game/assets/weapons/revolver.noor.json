@@ -1,0 +1,79 @@
+{
+  "noor_interchange": "0.4",
+  "id": "00b59803-79c6-550d-95f2-d3a67cc006ef",
+  "name": "revolver",
+  "kind": "prop",
+  "generator": {
+    "tool": "NoorArmory",
+    "version": "0.1.0",
+    "determinism": "same_platform"
+  },
+  "recipe": {
+    "file": "revolver.recipe.json",
+    "seed": 1,
+    "sha256": "51bd6c7b5904239fcf53f8c1d31f8775e593595d94243c7992d7ced5a63d191c"
+  },
+  "created": "2026-12-28T20:13:03.349Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -0.0179,
+      -0.045,
+      -0.0714
+    ],
+    "max": [
+      0.0179,
+      0.0863,
+      0.1067
+    ]
+  },
+  "files": [
+    {
+      "path": "revolver.glb",
+      "role": "model",
+      "sha256": "5150f98aa4f3fae7439c74286e4d20ad2febfd620fa35e2b09ad54dfa836730a"
+    },
+    {
+      "path": "revolver.recipe.json",
+      "role": "recipe",
+      "sha256": "51bd6c7b5904239fcf53f8c1d31f8775e593595d94243c7992d7ced5a63d191c"
+    }
+  ],
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 2910
+    }
+  ],
+  "collision": "none",
+  "markers": {},
+  "tags": [
+    "weapon",
+    "handguns",
+    "coldwar",
+    "revolver",
+    "western",
+    "cowboy",
+    "detective",
+    "police",
+    "sidearm"
+  ],
+  "validation": {
+    "gltf_validator": "not_run"
+  },
+  "noorarmory": {
+    "pivot": "grip",
+    "type": "revolver",
+    "style": "snub",
+    "mass": 0.87,
+    "feed": "cylinder",
+    "rounds": 5,
+    "calibre": "revolver",
+    "action": "revolver"
+  }
+}

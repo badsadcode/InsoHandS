@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "Fire axe",
+  "type": "axe",
+  "style": "fire",
+  "seed": 1,
+  "params": {},
+  "mats": {},
+  "wear": 0.35,
+  "dirt": 0.2,
+  "detail": "mid",
+  "attachments": {}
+}

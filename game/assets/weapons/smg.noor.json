@@ -1,0 +1,82 @@
+{
+  "noor_interchange": "0.4",
+  "id": "d7bda32d-c650-555a-ad07-5b08bb58b3f1",
+  "name": "smg",
+  "kind": "prop",
+  "generator": {
+    "tool": "NoorArmory",
+    "version": "0.1.0",
+    "determinism": "same_platform"
+  },
+  "recipe": {
+    "file": "smg.recipe.json",
+    "seed": 1,
+    "sha256": "397459183b00a5f61abbfaafa89e0777e7fae13fba5650b5d67374112df5fa47"
+  },
+  "created": "2026-12-28T20:13:02.891Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -0.0192,
+      -0.1384,
+      -0.3182
+    ],
+    "max": [
+      0.0227,
+      0.105,
+      0.205
+    ]
+  },
+  "files": [
+    {
+      "path": "smg.glb",
+      "role": "model",
+      "sha256": "25539b6f1e965e19ced18693ee3b95c737aeaa11c201df5686e05721c78fd853"
+    },
+    {
+      "path": "smg.recipe.json",
+      "role": "recipe",
+      "sha256": "397459183b00a5f61abbfaafa89e0777e7fae13fba5650b5d67374112df5fa47"
+    }
+  ],
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 2999
+    }
+  ],
+  "collision": "none",
+  "markers": {},
+  "tags": [
+    "weapon",
+    "long guns",
+    "coldwar",
+    "smg_compact",
+    "police",
+    "gangster",
+    "bodyguard",
+    "swat",
+    "driver",
+    "pdw",
+    "machine",
+    "pistol"
+  ],
+  "validation": {
+    "gltf_validator": "not_run"
+  },
+  "noorarmory": {
+    "pivot": "grip",
+    "type": "smg_compact",
+    "style": "box",
+    "mass": 2.55,
+    "feed": "magazine",
+    "rounds": 25,
+    "calibre": "pistol",
+    "action": "auto"
+  }
+}

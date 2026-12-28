@@ -1,0 +1,12 @@
+{
+  "hero": {"type": "zonescientist", "seed": 6, "grips": true, "clips": ["idle_guard", "run", "pistol_ready", "pistol_run", "pistol_aim", "pistol_fire", "pistol_reload", "rifle_idle", "run_rifle", "rifle_aim", "rifle_fire", "rifle_reload", "sword_slash", "sword_backhand", "great_smash", "roll", "hit_front", "death_back", "dead"]},
+  "infected_coat": {"type": "infected", "seed": 1, "clips": ["idle_zombie", "zombie_dormant", "zombie_rise", "zombie_walk", "zombie_run", "zombie_sprint", "claw", "zombie_lunge", "hit_front", "zombie_stagger", "death_back", "death_front", "death_crumple"]},
+  "infected_tech": {"type": "infected", "seed": 4, "clips": ["idle_zombie", "zombie_dormant", "zombie_rise", "zombie_walk", "zombie_run", "zombie_sprint", "claw", "zombie_lunge", "hit_front", "zombie_stagger", "death_back", "death_front", "death_crumple"]},
+  "brute": {"type": "brute", "seed": 3, "clips": ["idle_monster", "walk_heavy", "brute_run", "brute_slam", "claw", "roar", "hit_front", "death_front"]},
+  "nest": {"type": "podnest", "seed": 1, "clips": ["pod_idle", "pod_burst", "pod_hit", "pod_death"]},
+  "deepone": {"type": "deepone", "seed": 1, "clips": ["fish_idle", "fish_walk", "fish_hop", "eld_run", "claw", "eld_spit", "eld_hit", "eld_death", "emerge"]},
+  "mindeater": {"type": "mindeater", "seed": 1, "clips": ["eld_idle", "eld_hover", "eld_glide", "mind_blast", "mind_hold", "tentacle_flare", "eld_hit", "eld_death"]},
+  "starspawn": {"type": "starspawn", "seed": 3, "clips": ["eld_idle", "eld_walk", "tentacle_slam", "tentacle_lash", "tentacle_flare", "roar", "eld_hit", "eld_death"]},
+  "cultist": {"type": "cultist", "seed": 1, "clips": ["kneel_worship", "chant_sway", "summon", "invoke", "mad_laugh", "solemn_walk", "possessed_walk", "tome_cast", "hit_front", "death_front", "death_back"]},
+  "starfloater": {"type": "starfloater", "seed": 1, "clips": ["star_float", "star_drift", "star_grab", "star_beam", "star_hit", "star_death"]}
+}

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "Breaching shotgun",
+  "type": "shotgun_pump",
+  "style": "tactical",
+  "seed": 1,
+  "params": {},
+  "mats": {},
+  "wear": 0.35,
+  "dirt": 0.2,
+  "detail": "mid",
+  "attachments": {
+    "stock": {
+      "type": "stock_collapsible"
+    },
+    "choke": {
+      "type": "choke",
+      "params": {
+        "teeth": 1
+      }
+    },
+    "optic": {
+      "type": "holo_sight"
+    },
+    "left": {
+      "type": "flashlight",
+      "params": {
+        "length": 0.09
+      }
+    }
+  }
+}

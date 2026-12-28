@@ -1,0 +1,79 @@
+{
+  "noor_interchange": "0.4",
+  "id": "0dd47fb0-23ab-5333-bffa-fe8e6a4f15b8",
+  "name": "pistol",
+  "kind": "prop",
+  "generator": {
+    "tool": "NoorArmory",
+    "version": "0.1.0",
+    "determinism": "same_platform"
+  },
+  "recipe": {
+    "file": "pistol.recipe.json",
+    "seed": 1,
+    "sha256": "430915ec741543f5f2c78cf501fc4469dac7369c9678eac5c09ccd892a3d444d"
+  },
+  "created": "2026-12-28T20:13:01.211Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -0.0168,
+      -0.1022,
+      -0.0616
+    ],
+    "max": [
+      0.0168,
+      0.0968,
+      0.328
+    ]
+  },
+  "files": [
+    {
+      "path": "pistol.glb",
+      "role": "model",
+      "sha256": "95929f188eabf3e2516faecee5bcfb38207819f40918eead88818a5528278855"
+    },
+    {
+      "path": "pistol.recipe.json",
+      "role": "recipe",
+      "sha256": "430915ec741543f5f2c78cf501fc4469dac7369c9678eac5c09ccd892a3d444d"
+    }
+  ],
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 4473
+    }
+  ],
+  "collision": "none",
+  "markers": {},
+  "tags": [
+    "weapon",
+    "handguns",
+    "modern",
+    "pistol",
+    "sidearm",
+    "police",
+    "soldier",
+    "service",
+    "compact"
+  ],
+  "validation": {
+    "gltf_validator": "not_run"
+  },
+  "noorarmory": {
+    "pivot": "grip",
+    "type": "pistol",
+    "style": "tactical",
+    "mass": 0.784,
+    "feed": "magazine",
+    "rounds": 18,
+    "calibre": "pistol",
+    "action": "semi"
+  }
+}

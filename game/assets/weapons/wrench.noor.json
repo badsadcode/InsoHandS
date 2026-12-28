@@ -1,0 +1,79 @@
+{
+  "noor_interchange": "0.4",
+  "id": "e1842917-ffe1-5097-85f2-8ec4a9996cdc",
+  "name": "wrench",
+  "kind": "prop",
+  "generator": {
+    "tool": "NoorArmory",
+    "version": "0.1.0",
+    "determinism": "same_platform"
+  },
+  "recipe": {
+    "file": "wrench.recipe.json",
+    "seed": 1,
+    "sha256": "30616587a6a0ce65d5f27a7ebf0f7405059d59e3d6f12b8105ba30e191022f47"
+  },
+  "created": "2026-12-28T20:13:00.342Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -0.0168,
+      -0.0947,
+      -0.031
+    ],
+    "max": [
+      0.0168,
+      0.3489,
+      0.0405
+    ]
+  },
+  "files": [
+    {
+      "path": "wrench.glb",
+      "role": "model",
+      "sha256": "37268f969b3d29b37766ded4331372486f4deb9a010e5f3b4d9f56bcd022ea9b"
+    },
+    {
+      "path": "wrench.recipe.json",
+      "role": "recipe",
+      "sha256": "30616587a6a0ce65d5f27a7ebf0f7405059d59e3d6f12b8105ba30e191022f47"
+    }
+  ],
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 943
+    }
+  ],
+  "collision": "none",
+  "markers": {},
+  "tags": [
+    "weapon",
+    "axes & blunt",
+    "modern",
+    "pipe_wrench",
+    "tool",
+    "plumber",
+    "mechanic",
+    "improvised",
+    "survivor",
+    "heavy",
+    "spanner"
+  ],
+  "validation": {
+    "gltf_validator": "not_run"
+  },
+  "noorarmory": {
+    "pivot": "grip",
+    "type": "pipe_wrench",
+    "style": "red",
+    "mass": 2.65,
+    "feed": "none",
+    "action": "none"
+  }
+}

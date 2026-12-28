@@ -1,0 +1,13 @@
+.godot/
+bin/
+obj/
+tools/.cache/
+shots/
+# ElevenLabs licence: no loose sound files in a repository. See README, "Sounds".
+game/assets/sfx/*.ogg
+# Music: inside the EXE, not as a loose file in the repository.
+game/assets/music/*.mp3
+# What people send us, before it is sorted into game/assets
+inbox/
+# Exported builds go to a GitHub release
+build/

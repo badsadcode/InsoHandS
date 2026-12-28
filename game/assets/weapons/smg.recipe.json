@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "Box submachine gun",
+  "type": "smg_compact",
+  "style": "box",
+  "seed": 1,
+  "params": {},
+  "mats": {},
+  "wear": 0.35,
+  "dirt": 0.2,
+  "detail": "mid",
+  "attachments": {
+    "mag": {
+      "type": "pistol_mag",
+      "params": {
+        "extend": 0.06
+      }
+    },
+    "stock": {
+      "type": "stock_folding"
+    }
+  }
+}

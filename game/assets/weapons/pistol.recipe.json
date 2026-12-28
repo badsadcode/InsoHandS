@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "name": "Tactical pistol",
+  "type": "pistol",
+  "style": "tactical",
+  "seed": 1,
+  "params": {},
+  "mats": {},
+  "wear": 0.35,
+  "dirt": 0.2,
+  "detail": "mid",
+  "attachments": {
+    "mag": {
+      "type": "pistol_mag",
+      "params": {
+        "extend": 0.02,
+        "base": 1
+      }
+    },
+    "optic": {
+      "type": "reflex_sight"
+    },
+    "muzzle": {
+      "type": "suppressor",
+      "params": {
+        "radius": 0.034,
+        "length": 0.15
+      }
+    },
+    "rail": {
+      "type": "pistol_light"
+    }
+  }
+}

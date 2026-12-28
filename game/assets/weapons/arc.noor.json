@@ -1,0 +1,83 @@
+{
+  "noor_interchange": "0.4",
+  "id": "b8408bc7-dbad-5469-9edc-a6ea0b9ed34d",
+  "name": "arc",
+  "kind": "prop",
+  "generator": {
+    "tool": "NoorArmory",
+    "version": "0.1.0",
+    "determinism": "same_platform"
+  },
+  "recipe": {
+    "file": "arc.recipe.json",
+    "seed": 1,
+    "sha256": "dc06e26de2a82e4886739cc19e45b315ec3c7f9d354fb85485c7cd75f9620391"
+  },
+  "created": "2026-12-28T20:13:02.372Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -0.0784,
+      -0.072,
+      -0.141
+    ],
+    "max": [
+      0.057,
+      0.2125,
+      0.544
+    ]
+  },
+  "files": [
+    {
+      "path": "arc.glb",
+      "role": "model",
+      "sha256": "d77041d5f7f12b3a5af088cb585e6f9ec8a57aa4fcdce7a7f62b218a31f48991"
+    },
+    {
+      "path": "arc.recipe.json",
+      "role": "recipe",
+      "sha256": "dc06e26de2a82e4886739cc19e45b315ec3c7f9d354fb85485c7cd75f9620391"
+    }
+  ],
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 5987
+    }
+  ],
+  "collision": "none",
+  "markers": {},
+  "tags": [
+    "weapon",
+    "long guns",
+    "scifi",
+    "cannon_energy",
+    "sci-fi",
+    "plasma",
+    "heavy",
+    "bfg",
+    "gunner",
+    "boss",
+    "space",
+    "marine",
+    "flame",
+    "cryo",
+    "lightning"
+  ],
+  "validation": {
+    "gltf_validator": "not_run"
+  },
+  "noorarmory": {
+    "pivot": "grip",
+    "type": "cannon_energy",
+    "style": "arc",
+    "mass": 17.4,
+    "feed": "cell",
+    "action": "energy"
+  }
+}

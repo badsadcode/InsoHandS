@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "Arc cannon",
+  "type": "cannon_energy",
+  "style": "arc",
+  "seed": 1,
+  "params": {},
+  "mats": {},
+  "wear": 0.35,
+  "dirt": 0.2,
+  "detail": "mid",
+  "attachments": {
+    "cell": {
+      "type": "cell_crystal",
+      "mats": {
+        "glow": {
+          "type": "crystal",
+          "color": "#b05cff"
+        }
+      }
+    },
+    "optic": {
+      "type": "sight_holo_panel",
+      "params": {
+        "shape": 1
+      },
+      "mats": {
+        "glow": {
+          "type": "glow",
+          "color": "#b05cff"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "Pocket revolver",
+  "type": "revolver",
+  "style": "snub",
+  "seed": 1,
+  "params": {},
+  "mats": {},
+  "wear": 0.35,
+  "dirt": 0.2,
+  "detail": "mid",
+  "attachments": {}
+}

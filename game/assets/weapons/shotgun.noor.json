@@ -1,0 +1,80 @@
+{
+  "noor_interchange": "0.4",
+  "id": "34b410f7-4da3-53fa-9a72-86b927dbbb78",
+  "name": "shotgun",
+  "kind": "prop",
+  "generator": {
+    "tool": "NoorArmory",
+    "version": "0.1.0",
+    "determinism": "same_platform"
+  },
+  "recipe": {
+    "file": "shotgun.recipe.json",
+    "seed": 1,
+    "sha256": "f49b7eb814daf1c7357ccfe44c5e1473ce6cbae5ca8e63b785f0e340d239ebd0"
+  },
+  "created": "2026-12-28T20:13:01.761Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -0.022,
+      -0.0677,
+      -0.2891
+    ],
+    "max": [
+      0.0486,
+      0.1553,
+      0.549
+    ]
+  },
+  "files": [
+    {
+      "path": "shotgun.glb",
+      "role": "model",
+      "sha256": "5a65c21394354fb9be2e3a27c296b7cbfce7a883f65f57323422e360c69f9db3"
+    },
+    {
+      "path": "shotgun.recipe.json",
+      "role": "recipe",
+      "sha256": "f49b7eb814daf1c7357ccfe44c5e1473ce6cbae5ca8e63b785f0e340d239ebd0"
+    }
+  ],
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 11955
+    }
+  ],
+  "collision": "none",
+  "markers": {},
+  "tags": [
+    "weapon",
+    "long guns",
+    "modern",
+    "shotgun_pump",
+    "police",
+    "swat",
+    "hunter",
+    "survivor",
+    "zombie",
+    "security"
+  ],
+  "validation": {
+    "gltf_validator": "not_run"
+  },
+  "noorarmory": {
+    "pivot": "grip",
+    "type": "shotgun_pump",
+    "style": "tactical",
+    "mass": 2.41,
+    "feed": "single",
+    "rounds": 5,
+    "calibre": "shotgun",
+    "action": "pump"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "Pipe wrench",
+  "type": "pipe_wrench",
+  "style": "red",
+  "seed": 1,
+  "params": {},
+  "mats": {},
+  "wear": 0.35,
+  "dirt": 0.2,
+  "detail": "mid",
+  "attachments": {}
+}

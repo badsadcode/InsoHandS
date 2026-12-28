@@ -1,0 +1,80 @@
+{
+  "noor_interchange": "0.4",
+  "id": "e59c741e-e614-5b5b-ad67-4b7d1a4f6605",
+  "name": "axe",
+  "kind": "prop",
+  "generator": {
+    "tool": "NoorArmory",
+    "version": "0.1.0",
+    "determinism": "same_platform"
+  },
+  "recipe": {
+    "file": "axe.recipe.json",
+    "seed": 1,
+    "sha256": "737f42f7155ec9fa2d57dab79c70e8b39f7f4c4612ecb090b3119f7efefd185c"
+  },
+  "created": "2026-12-28T20:13:00.776Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -0.0205,
+      -0.2431,
+      -0.1285
+    ],
+    "max": [
+      0.0205,
+      0.68,
+      0.1534
+    ]
+  },
+  "files": [
+    {
+      "path": "axe.glb",
+      "role": "model",
+      "sha256": "abcfc0c221b797053eb67786254f115c0943e2d577b500d7f9058deee447bfdd"
+    },
+    {
+      "path": "axe.recipe.json",
+      "role": "recipe",
+      "sha256": "737f42f7155ec9fa2d57dab79c70e8b39f7f4c4612ecb090b3119f7efefd185c"
+    }
+  ],
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 1948
+    }
+  ],
+  "collision": "none",
+  "markers": {},
+  "tags": [
+    "weapon",
+    "axes & blunt",
+    "modern",
+    "axe",
+    "viking",
+    "battle",
+    "fire",
+    "hatchet",
+    "tomahawk",
+    "survivor",
+    "barbarian",
+    "woodcutter"
+  ],
+  "validation": {
+    "gltf_validator": "not_run"
+  },
+  "noorarmory": {
+    "pivot": "grip",
+    "type": "axe",
+    "style": "fire",
+    "mass": 2.46,
+    "feed": "none",
+    "action": "none"
+  }
+}

@@ -1,0 +1,33 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InsoHandS", "InsoHandS.csproj", "{8DAA092E-DE0D-4CB1-8861-BB1358CC570F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InsoHandS.Core", "..\core\InsoHandS.Core.csproj", "{A41B8D7E-C96C-4EA3-9F77-8DD712FED8FE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		ExportDebug|Any CPU = ExportDebug|Any CPU
+		ExportRelease|Any CPU = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8DAA092E-DE0D-4CB1-8861-BB1358CC570F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8DAA092E-DE0D-4CB1-8861-BB1358CC570F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8DAA092E-DE0D-4CB1-8861-BB1358CC570F}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{8DAA092E-DE0D-4CB1-8861-BB1358CC570F}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{8DAA092E-DE0D-4CB1-8861-BB1358CC570F}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{8DAA092E-DE0D-4CB1-8861-BB1358CC570F}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+		{A41B8D7E-C96C-4EA3-9F77-8DD712FED8FE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A41B8D7E-C96C-4EA3-9F77-8DD712FED8FE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A41B8D7E-C96C-4EA3-9F77-8DD712FED8FE}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A41B8D7E-C96C-4EA3-9F77-8DD712FED8FE}.ExportDebug|Any CPU.Build.0 = Debug|Any CPU
+		{A41B8D7E-C96C-4EA3-9F77-8DD712FED8FE}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{A41B8D7E-C96C-4EA3-9F77-8DD712FED8FE}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

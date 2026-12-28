@@ -1,0 +1,11 @@
+{
+  "format": "badmonsters-1",
+  "name": "patient_zero",
+  "body": "alien",
+  "take": "gaper",
+  "seed": 13,
+  "values": {
+    "glow": 1.5,
+    "height": 3.4
+  }
+}
