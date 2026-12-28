@@ -133,7 +133,7 @@ public partial class Hud : Control
 
 	private void Title(float w, float h)
 	{
-		var t = Pic("title_background"); var k = Mathf.Max(w / t.GetWidth(), h / t.GetHeight()); DrawTextureRect(t, new((new Vector2(w, h) - t.GetSize() * k) / 2, t.GetSize() * k), false); Text(new(w / 2, h * 0.13f), "INSOHANDS", Acid, 5, 1); Text(new(w / 2, h * 0.13f + 44), "WORKING TITLE. BLAME THE CHAT.", Dim, 1, 1); Box(0, h * 0.55f, w, 108, new(0, 0, 0, 0.45f));
+		var t = Pic("title_background"); var k = Mathf.Max(w / t.GetWidth(), h / t.GetHeight()); DrawTextureRect(t, new((new Vector2(w, h) - t.GetSize() * k) / 2, t.GetSize() * k), false); Text(new(w / 2, h * 0.13f), "INSOHANDS", Acid, 5, 1); Text(new(w / 2, h * 0.13f + 44), "WORKING TITLE. BLAME THE CHAT.", Dim, 1, 1); Text(new(w / 2, h * 0.13f + 60), "GAME IDEA BY MR. INSOMNIAC     MUSIC BY SERENA", Pale, 1, 1); Box(0, h * 0.55f, w, 108, new(0, 0, 0, 0.45f));
 		string[] lines = ["WASD  WALK     MOUSE  LOOK     SHIFT  RUN, LOUDLY     SPACE  ROLL", "LEFT MOUSE  WRENCH, THREE HITS MAKE A COMBO", "RIGHT MOUSE  GUN, STAND STILL TO AIM     1 2 3  CHANGE IT     R  RELOAD", "F  TORCH     E  USE     M  MAP     V  VIEW FROM ABOVE     P  ITS PERSPECTIVE     ESC  OPTIONS", "WALK AGAINST A LADDER TO CLIMB IT. LIFTS LEAVE WHEN YOU STEP ON", "SOME OF THE EQUIPMENT IS ONLY PRETENDING. SO IS THE FLOOR"]; for (var i = 0; i < lines.Length; i++) Text(new(w / 2, h * 0.55f + 8 + i * 13), lines[i], i == 5 ? Blood : Pale, 1, 1);
 		Text(new(w / 2, h * 0.9f), "CLICK TO ENTER THE LABORATORY", Gold with { A = 0.6f + 0.4f * Mathf.Sin(Time.GetTicksMsec() / 300f) }, 1, 1); Cursor();
 	}

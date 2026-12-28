@@ -1,7 +1,9 @@
 # InsoHandS (working title)
 
 First-person pixel-art horror action RPG (V switches to a view from above) in a generated laboratory where the equipment comes alive and something older moves in.
-Made on stream from viewers' ideas; the first one came from Mr. Insomniac. Godot 4.8 (.NET), C#, .NET 10.
+Made on stream from viewers' ideas. Godot 4.8 (.NET), C#, .NET 10.
+
+**Credits:** game idea by Mr. Insomniac, music by Serena.
 
 ## Play
 
