@@ -6,7 +6,7 @@ public partial class Sfx : Node
 {
 	private static readonly Dictionary<string, List<AudioStream>> Bank = []; private static readonly List<AudioStreamPlayer> Voices = []; private static readonly Random Dice = new(); private static readonly Dictionary<string, ulong> Last = [];
 	/// <summary>0 is silent, 1 is barely there, 10 is full. Starts at the minimum when run from the editor (Tom is on stream), louder in a released build.</summary>
-	public static int Volume { get; private set; } = OS.HasFeature("template") ? 6 : 1;
+	public static int Volume { get; private set; } = OS.HasFeature("template") && !OS.GetCmdlineUserArgs().Contains("--bot") ? 6 : 1;
 	public static void Loud(int v) { Volume = Math.Clamp(v, 0, 10); AudioServer.SetBusMute(0, Volume == 0); AudioServer.SetBusVolumeDb(0, Mathf.Lerp(-40, 0, (Volume - 1) / 9f)); }
 	public override void _Ready()
 	{

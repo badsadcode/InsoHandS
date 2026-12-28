@@ -14,7 +14,7 @@ public partial class LabWorld : Node3D
 
 	public static LabWorld Create(Lab lab, Rng rng)
 	{
-		var w = new LabWorld { Lab = lab, Name = "Lab", Stains = new Stains(lab, rng) }; w.AddChild(w.Splats = new Splats { World = w }); w.AddChild(w.Marks = new Marks()); w.Wire(rng); w.Lights(rng); w.Surfaces(); w.Doors(); w.Ways(); w.Story(rng); return w;
+		var w = new LabWorld { Lab = lab, Name = "Lab", Stains = new Stains(lab, rng) }; w.AddChild(w.Splats = new Splats { World = w }); w.AddChild(w.Marks = new Marks()); w.Wire(rng); w.Lights(rng); w.Surfaces(); w.Doors(); w.Ways(); w.Story(rng); Fittings.Build(lab, new Rng((ulong)(lab.Rooms[0].X * 7919 + lab.Rooms[1].Y)), w._inside, w); return w;
 	}
 
 	// tint and floor style of a room
@@ -28,6 +28,8 @@ public partial class LabWorld : Node3D
 		RoomKind.Hydroponics => (new(0.3f, 0.42f, 0.33f), new(0.32f, 0.46f, 0.36f), 0, new(0.8f, 0.45f, 1f), 3), RoomKind.Canteen => (new(0.5f, 0.52f, 0.46f), new(0.5f, 0.5f, 0.42f), 1, new(1f, 0.9f, 0.7f), 3),
 		_ => (new(0.25f, 0.27f, 0.29f), new(0.27f, 0.31f, 0.33f), 3, new(1f, 0.3f, 0.18f), 1.6f),
 	};
+	/// <summary>Corridors were built at different times: raw concrete, steel plates, tiles like in the rooms. It changes on the lines where the ribs stand.</summary>
+	private static (Color Floor, Color Wall, int Style, Color Light, float Energy) Zone(Cell c) { var h = (uint)(c.X / 24 * 73856093 ^ c.Y / 24 * 19349663) * 2654435761u >> 16; return (h % 5) switch { 0 or 1 => Look(null), 2 => (new(0.24f, 0.28f, 0.31f), new(0.24f, 0.29f, 0.33f), 2, default, 0), 3 => (new(0.4f, 0.46f, 0.45f), new(0.36f, 0.46f, 0.45f), 0, default, 0), _ => (new(0.34f, 0.3f, 0.25f), new(0.37f, 0.32f, 0.26f), 2, default, 0) }; }
 	private Room? Near(Cell c) { foreach (var r in Lab.Rooms) if (c.X >= r.X - 1 && c.Y >= r.Y - 1 && c.X <= r.X + r.W && c.Y <= r.Y + r.H) return r; return null; }
 
 	/// <summary>
@@ -49,13 +51,13 @@ public partial class LabWorld : Node3D
 	/// <summary>One quad per tile and side. `inside`: walls up to the ceiling, and ceilings.</summary>
 	private ArrayMesh Building(bool inside)
 	{
-		var k = new MeshKit(); var up = Vector3.Up; const int Top = 0, Wall = 1, Ground = 2, Ceiling = 3, Nothing = 4; const float Deep = -4.4f;
-		void Paint(Room? r, int kind, float floor) { var look = Look(r?.Kind); var power = r == null ? 0 : _power[r] switch { Power.Lit => 1, Power.Flicker => 0.3f, _ => 0 }; k.Paint((kind == Wall ? look.Wall : look.Floor) with { A = power }, kind, look.Style, floor); }
+		var k = new MeshKit(); var up = Vector3.Up; const int Top = 0, Wall = 1, Ground = 2, Ceiling = 3, Nothing = 4; const float Deep = -4.4f; var here = new Cell();
+		void Paint(Room? r, int kind, float floor) { var look = r == null ? Zone(here) : Look(r.Kind); var power = r == null ? 0 : _power[r] switch { Power.Lit => 1, Power.Flicker => 0.3f, _ => 0 }; k.Paint((kind == Wall ? look.Wall : look.Floor) with { A = power }, kind, look.Style, floor); }
 		// the side `s` of tile c, seen from inside the tile, between two heights
 		void Side(int x, int y, Cell s, float from, float to, float a = 0, float b = 1) { if (to - from < 0.01f) return; Vector3 p = s.X != 0 ? new(x + (s.X > 0 ? 1 : 0), 0, y + a) : new(x + a, 0, y + (s.Y > 0 ? 1 : 0)), q = s.X != 0 ? new(p.X, 0, y + b) : new(x + b, 0, p.Z); k.Quad(p + up * from, q + up * from, q + up * to, p + up * to, new(-s.X, 0, -s.Y)); }
 		for (var y = 0; y < Lab.Height; y++) for (var x = 0; x < Lab.Width; x++)
 			{
-				var c = new Cell(x, y); var t = Lab[c]; if (t == Tile.Void) continue; Vector3 a = new(x, 0, y), b = new(x + 1, 0, y), d = new(x, 0, y + 1), e = new(x + 1, 0, y + 1);
+				var c = new Cell(x, y); here = c; var t = Lab[c]; if (t == Tile.Void) continue; Vector3 a = new(x, 0, y), b = new(x + 1, 0, y), d = new(x, 0, y + 1), e = new(x + 1, 0, y + 1);
 				if (t == Tile.Wall)
 				{
 					if (inside) continue; var top = Cut(c).Top; k.Paint(Colors.White, Top); k.Quad(a + up * top, b + up * top, e + up * top, d + up * top, up);
@@ -101,7 +103,7 @@ public partial class LabWorld : Node3D
 
 	private Lamp Add(Light3D l, Vector3 at, Color c, float energy, float flicker, Room? room, float fog)
 	{
-		l.Position = at; l.LightColor = c; l.LightEnergy = energy; l.LightVolumetricFogEnergy = fog; l.LightSpecular = 0.12f; l.ShadowBias = 0.05f; l.ShadowBlur = 0.6f; AddChild(l); var lamp = new Lamp { Node = l, Energy = energy, Flicker = flicker, Phase = at.X * 7 + at.Z * 3, Shadow = l.ShadowEnabled, Room = room }; _lamps.Add(lamp); return lamp;
+		l.Position = at; l.LightColor = c; l.LightEnergy = energy; l.LightVolumetricFogEnergy = fog; l.LightSpecular = 0.6f; l.ShadowBias = 0.05f; l.ShadowBlur = 0.6f; AddChild(l); var lamp = new Lamp { Node = l, Energy = energy, Flicker = flicker, Phase = at.X * 7 + at.Z * 3, Shadow = l.ShadowEnabled, Room = room }; _lamps.Add(lamp); return lamp;
 	}
 	/// <summary>a cone from the ceiling: a pool of light with a hard edge, and long shadows out of it</summary>
 	private void Cone(Vector3 at, Color c, float energy, float angle, float flicker, Room room) { _fixtures.Add((at with { Y = room.Base + room.Tall - 0.12f }, flicker >= 1 ? c * 0.4f : c, 1.1f)); Add(new SpotLight3D { SpotRange = room.Tall + 3, SpotAngle = angle, SpotAngleAttenuation = 0.5f, SpotAttenuation = 0.8f, ShadowEnabled = true, RotationDegrees = new(-90, 0, 0) }, at, c, energy, flicker, room, 1.1f); }
@@ -146,7 +148,7 @@ public partial class LabWorld : Node3D
 		}
 	}
 	private readonly List<(Lift Lift, Node3D Node)> _platforms = [];
-	private Lamp Work(Vector3 at) { var l = new OmniLight3D { Position = at, OmniRange = 5.5f, OmniAttenuation = 1.2f, LightColor = new(1f, 0.72f, 0.35f), LightVolumetricFogEnergy = 0.8f, LightSpecular = 0.12f }; AddChild(l); return new Lamp { Node = l, Energy = 1.6f, Flicker = 0.2f, Phase = at.X }; }
+	private Lamp Work(Vector3 at) { var l = new OmniLight3D { Position = at, OmniRange = 5.5f, OmniAttenuation = 1.2f, LightColor = new(1f, 0.72f, 0.35f), LightVolumetricFogEnergy = 0.8f, LightSpecular = 0.6f }; AddChild(l); return new Lamp { Node = l, Energy = 1.6f, Flicker = 0.2f, Phase = at.X }; }
 
 	/// <summary>Signs that somebody tried to leave: hands on the walls beside the doors, and trails across them.</summary>
 	private void Story(Rng rng)

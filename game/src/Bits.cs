@@ -42,7 +42,8 @@ public partial class Bits : MultiMeshInstance3D
 				if (n.Y < floor + b.Size * 0.4f && b.Fall > 0) { if (b.Wet > 0 && b.V.Y < -1.2f) Game.World.Stains.Add(new(n.X, n.Z), b.Size * R(1.2f, 2.6f), b.Wet, 0.95f); n.Y = floor + b.Size * 0.4f; b.V = new(b.V.X * 0.5f, -b.V.Y * 0.35f, b.V.Z * 0.5f); if (b.V.LengthSquared() < 0.3f) b.V = Vector3.Zero; if (!b.Stay) b.Life = Math.Min(b.Life, 0.25f); }
 				if (b.V == Vector3.Zero) b.Fall = 0; b.At = n;
 			}
-			var s = b.Size * Mathf.Min(1, b.Life / Math.Min(b.Full, 1) * 1.5f); float c = Mathf.Cos(b.Turn) * s, d = Mathf.Sin(b.Turn) * s;
+			var s = b.Size * Mathf.Min(1, b.Life / Math.Min(b.Full, 1) * 1.5f); if (Game.View.First && !b.Stay) s *= Mathf.Clamp((b.At.DistanceTo(Game.Hero.Eye) - 0.2f) / 2.2f, 0, 1); // or a spark before the eye fills the picture
+			 float c = Mathf.Cos(b.Turn) * s, d = Mathf.Sin(b.Turn) * s;
 			_buffer[o] = c; _buffer[o + 1] = 0; _buffer[o + 2] = d; _buffer[o + 3] = b.At.X; _buffer[o + 4] = 0; _buffer[o + 5] = s; _buffer[o + 6] = 0; _buffer[o + 7] = b.At.Y; _buffer[o + 8] = -d; _buffer[o + 9] = 0; _buffer[o + 10] = c; _buffer[o + 11] = b.At.Z;
 			_buffer[o + 12] = b.C.R; _buffer[o + 13] = b.C.G; _buffer[o + 14] = b.C.B; _buffer[o + 15] = 1; _buffer[o + 16] = b.Glow;
 		}

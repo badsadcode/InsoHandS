@@ -23,38 +23,38 @@ internal sealed class Layouts(Lab lab, Room room, Rng rng, int depth)
 				Raise(0, 0, w, 4, 2); foreach (var x in (int[])[8, w - 11]) Slope(x, 4, 3, 4, North, 0);
 				foreach (var x in (int[])[7, w - 9]) foreach (var y in (int[])[10, h - 5]) Pillar(x, y, 2, 2);
 				foreach (var x in (int[])[w / 2 - 3, w / 2 - 1, w / 2 + 1]) Put(GearKind.Desk, C(x, 5), South);
-				foreach (var y in (int[])[12, h - 3]) foreach (var x in (int[])[11, 15]) Put(GearKind.Planter, C(x, y), South);
+				foreach (var y in (int[])[12, h - 3]) foreach (var x in (int[])[w / 2 - 6, w / 2 - 1, w / 2 + 4]) Put(GearKind.Planter, C(x, y), South);
 				foreach (var x in (int[])[3, w - 4]) Put(GearKind.Idol, C(x, h / 2 + 2), South); Row(GearKind.Shelf, 6, 0, w - 12, 2, South, 0.6f); Row(GearKind.Table, 3, h / 2, 4, 1, South, 0.6f); Row(GearKind.Table, w - 7, h / 2, 4, 1, South, 0.6f); Scatter(5, GearKind.LabCart, GearKind.Crate, GearKind.GasCylinder);
 				break;
 			case RoomKind.Reactor: // a pit with the core in it, and consoles that look at it
-				Raise(6, 2, 12, 12, -1); Slope(10, 2, 4, 2, North, -1); Slope(10, 12, 4, 2, South, -1); Slope(6, 6, 2, 4, West, -1); Slope(16, 6, 2, 4, East, -1); Put(GearKind.Core, C(10, 6), South);
-				foreach (var x in (int[])[4, w - 5]) foreach (var y in (int[])[5, 11]) Pillar(x, y, 1, 1);
-				Row(GearKind.Desk, 7, 14, 3, 2, North, 1); Row(GearKind.Desk, 14, 14, 3, 2, North, 1); Row(GearKind.ServerRack, 6, 0, 12, 1, South, 0.7f); Edges(0.4f, GearKind.GasCylinder, GearKind.Desk, GearKind.ServerRack, GearKind.Barrel); Scatter(5, GearKind.GasCylinder, GearKind.LabCart, GearKind.Barrel);
+				Raise(8, 3, 16, 16, -1); Slope(14, 3, 4, 2, North, -1); Slope(14, 17, 4, 2, South, -1); Slope(8, 9, 2, 4, West, -1); Slope(22, 9, 2, 4, East, -1); Put(GearKind.Core, C(14, 9), South);
+				foreach (var x in (int[])[4, w - 5]) foreach (var y in (int[])[7, 15]) Pillar(x, y, 1, 1);
+				Row(GearKind.Desk, 8, 20, 5, 2, North, 1); Row(GearKind.Desk, 19, 20, 5, 2, North, 1); Row(GearKind.ServerRack, 8, 0, 16, 1, South, 0.7f); Edges(0.4f, GearKind.GasCylinder, GearKind.Desk, GearKind.ServerRack, GearKind.Barrel); Scatter(5, GearKind.GasCylinder, GearKind.LabCart, GearKind.Barrel);
 				break;
 			case RoomKind.LoadingBay: // a dock along the wall, and containers to get lost between
 				Raise(0, 0, w, 5, 1); foreach (var x in (int[])[5, w - 8]) Slope(x, 5, 3, 2, North, 0); Row(GearKind.Shelf, 1, 0, w - 2, 2, South, 0.8f); for (var x = 2; x < w - 2; x += rng.Int(2, 4)) Put(rng.Pick([GearKind.Crate, GearKind.Barrel, GearKind.Crate]), C(x, rng.Int(2, 3)), South);
-				for (var y = 8; y < h - 2; y += 4) for (var x = rng.Int(1, 3); x < w - 4; x += rng.Int(6, 8)) { if (rng.Chance(0.75f)) Put(GearKind.Container, C(x, y), rng.Chance(0.5f) ? South : North); else Put(GearKind.Container, C(x, y - 1), East, true); Put(GearKind.Crate, C(x + 4, y + rng.Int(0, 1)), South); }
+				for (var y = 9; y < h - 3; y += 6) for (var x = rng.Int(1, 4); x < w - 4; x += rng.Int(8, 11)) { if (rng.Chance(0.75f)) Put(GearKind.Container, C(x, y), rng.Chance(0.5f) ? South : North); else Put(GearKind.Container, C(x, y - 1), East, true); Put(GearKind.Crate, C(x + 4, y + rng.Int(0, 1)), South); }
 				Scatter(10, GearKind.Crate, GearKind.Barrel, GearKind.GasCylinder, GearKind.LabCart, GearKind.Crate);
 				break;
 			case RoomKind.Hydroponics: // rows of beds. Something has been watering them
-				for (var y = 3; y < h - 2; y += 3) for (var x = 2; x + 3 <= w - 2; x += 4) if (Math.Abs(x + 1.5f - w / 2f) > 2.4f && rng.Chance(0.88f)) Put(GearKind.Planter, C(x, y), South);
-				foreach (var y in (int[])[4, 9]) { Put(GearKind.Tank, C(0, y), East); Put(GearKind.Tank, C(w - 2, y), West); } Edges(0.35f, GearKind.Shelf, GearKind.Barrel, GearKind.GasCylinder); Scatter(4, GearKind.LabCart, GearKind.Centrifuge, GearKind.GasCylinder);
+				for (var y = 3; y < h - 3; y += 4) for (var x = 3; x + 3 <= w - 3; x += 4) if (Math.Abs(x + 1.5f - w / 2f) > 3 && rng.Chance(0.88f)) Put(GearKind.Planter, C(x, y), South);
+				foreach (var y in (int[])[5, 14]) { Put(GearKind.Tank, C(0, y), East); Put(GearKind.Tank, C(w - 2, y), West); } Edges(0.35f, GearKind.Shelf, GearKind.Barrel, GearKind.GasCylinder); Scatter(4, GearKind.LabCart, GearKind.Centrifuge, GearKind.GasCylinder);
 				break;
 			case RoomKind.Canteen:
 				Row(GearKind.Bench, 3, 0, w - 8, 2, South, 1); Put(GearKind.Freezer, C(w - 4, 0), South); Put(GearKind.Freezer, C(w - 3, 0), South);
-				for (var y = 4; y < h - 2; y += 3) for (var x = 3; x < w - 4; x += 4) if (rng.Chance(0.8f)) Put(GearKind.Table, C(x + (rng.Chance(0.2f) ? 1 : 0), y), South);
+				for (var y = 5; y < h - 3; y += 4) for (var x = 4; x < w - 5; x += 5) if (rng.Chance(0.8f)) Put(GearKind.Table, C(x + (rng.Chance(0.2f) ? 1 : 0), y), South);
 				Edges(0.3f, GearKind.Locker, GearKind.Shelf, GearKind.Barrel); Scatter(5, GearKind.LabCart, GearKind.LabCart, GearKind.GasCylinder, GearKind.Centrifuge);
 				break;
 			case RoomKind.PatientZero: // room to run, and things to run round
-				foreach (var x in (int[])[6, w - 8]) foreach (var y in (int[])[5, h - 7]) Pillar(x, y, 2, 2); Edges(0.6f, GearKind.Tank, GearKind.Idol, GearKind.Tank, GearKind.Barrel);
+				foreach (var x in (int[])[8, w - 10]) foreach (var y in (int[])[7, h - 9]) Pillar(x, y, 2, 2); Edges(0.6f, GearKind.Tank, GearKind.Idol, GearKind.Tank, GearKind.Barrel);
 				break;
 			case RoomKind.BioLab: // an office behind a partition, and benches in rows
 				{
 					var left = rng.Chance(0.5f); int ox = left ? 0 : w - 4; var wall = new List<Cell>(); for (var i = 0; i < 5; i++) if (i != 2) wall.Add(C(left ? 4 : w - 5, i)); for (var i = 0; i < 4; i++) wall.Add(C(ox + i, 4)); if (Wall(wall)) { Put(GearKind.Desk, C(ox + 1, 1), South); Put(GearKind.Locker, C(left ? 0 : w - 1, 3), left ? East : West); }
-					for (var y = 3; y < h - 2; y += 3) for (var x = 2; x + 3 <= w - 1; x += 4) Put(GearKind.Island, C(x, y), South); Edges(0.65f, GearKind.Bench, GearKind.Freezer, GearKind.Centrifuge, GearKind.Shelf, GearKind.LabCart); break;
+					for (var y = 7; y < h - 3; y += 4) for (var x = 3; x + 3 <= w - 2; x += 6) Put(GearKind.Island, C(x, y), South); Edges(0.65f, GearKind.Bench, GearKind.Freezer, GearKind.Centrifuge, GearKind.Shelf, GearKind.LabCart); break;
 				}
 			case RoomKind.Servers: // aisles, with one way through the middle
-				for (var y = 2; y < h - 1; y += 3) for (var x = 1; x < w - 1; x++) if (Math.Abs(x - w / 2) > 1) Put(GearKind.ServerRack, C(x, y), South); Edges(0.25f, GearKind.Desk, GearKind.GasCylinder, GearKind.LabCart);
+				for (var y = 3; y < h - 2; y += 4) for (var x = 2; x < w - 2; x++) if (Math.Abs(x - w / 2) > 1) Put(GearKind.ServerRack, C(x, y), South); Edges(0.25f, GearKind.Desk, GearKind.GasCylinder, GearKind.LabCart);
 				break;
 			case RoomKind.Containment: // cells left and right of a passage. The doors are gone
 				foreach (var top in (bool[])[true, false]) for (var x = 3; x < w; x += 4) Wall([C(x, top ? 0 : h - 1), C(x, top ? 1 : h - 2), C(x, top ? 2 : h - 3)]);
@@ -62,11 +62,11 @@ internal sealed class Layouts(Lab lab, Room room, Rng rng, int depth)
 				Scatter(3, GearKind.LabCart, GearKind.GasCylinder, GearKind.LabCart);
 				break;
 			case RoomKind.ChemStore: // shelves in aisles, and what did not fit on them
-				for (var y = 2; y < h - 2; y += 3) for (var x = 2; x + 2 <= w - 2; x += 2) if (Math.Abs(x + 1 - w / 2) > 1 && rng.Chance(0.85f)) Put(GearKind.Shelf, C(x, y), South); Edges(0.6f, GearKind.GasCylinder, GearKind.Barrel, GearKind.Crate, GearKind.GasCylinder); Scatter(3, GearKind.Centrifuge, GearKind.GasCylinder);
+				for (var y = 3; y < h - 3; y += 4) for (var x = 3; x + 2 <= w - 3; x += 2) if (Math.Abs(x + 1 - w / 2) > 1 && rng.Chance(0.85f)) Put(GearKind.Shelf, C(x, y), South); Edges(0.6f, GearKind.GasCylinder, GearKind.Barrel, GearKind.Crate, GearKind.GasCylinder); Scatter(3, GearKind.Centrifuge, GearKind.GasCylinder);
 				break;
 			case RoomKind.Surgery: // bays with a bed each, and one table under the light
 				for (var x = 3; x < w - 1; x += 4) Wall([C(x, 0), C(x, 1)]); for (var x = 0; x + 2 <= w; x += 4) { Put(GearKind.Gurney, C(x, 0), South); Put(GearKind.LabCart, C(x + 2, 1), South); }
-				foreach (var x in (int[])[w / 2 - 4, w / 2 + 2]) Put(GearKind.Gurney, C(x, h / 2), South); Put(GearKind.Idol, C(w / 2, h - 2), North); Edges(0.45f, GearKind.Freezer, GearKind.Bench, GearKind.GasCylinder);
+				foreach (var x in (int[])[w / 2 - 4, w / 2 + 2]) Put(GearKind.Gurney, C(x, h / 2 + 1), South); Put(GearKind.Idol, C(w / 2, h - 2), North); Edges(0.45f, GearKind.Freezer, GearKind.Bench, GearKind.GasCylinder);
 				break;
 			case RoomKind.Armoury:
 				Edges(0.75f, GearKind.GunRack, GearKind.Locker, GearKind.GunRack, GearKind.LabCart); for (var x = 3; x < w - 3; x++) if (Math.Abs(x - w / 2) > 1) foreach (var y in (int[])[3, h - 4]) if (rng.Chance(0.75f)) Put(GearKind.Crate, C(x, y), South);

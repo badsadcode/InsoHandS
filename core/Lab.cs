@@ -91,6 +91,8 @@ public sealed class Lab(int width, int height)
 	/// <summary>a door that is closed: stops shots and looks, but not feet, because it opens for them</summary>
 	public void Shut(Cell c, bool on) { if (Inside(c)) _shut[Index(c)] = on; }
 	public bool IsShut(Cell c) => Inside(c) && _shut[Index(c)];
+	/// <summary>flat corridor floor with nothing on it</summary>
+	public bool Hallway(Cell c) => this[c] == Tile.Floor && Walkable(c) && RoomAt(c) == null && RampAt(c) == null && LadderAt(c) == null && LiftAt(c) == null;
 	public Room? RoomAt(Cell c) { foreach (var r in Rooms) if (r.Holds(c)) return r; return null; }
 
 	// ---- height -------------------------------------------------------------------------------------------

@@ -3,7 +3,7 @@ using InsoHandS.Core;
 namespace InsoHandS;
 
 /// <summary>
-/// Plays the game for tests and takes pictures: `-- --bot --seed 7 --time 60 --shots D:/somewhere --every 5` (and `--god`, `--depth 3`, `--boss`, `--gore` for six deaths to look at, `--title` to begin with the title, `--top` for the view from above).
+/// Plays the game for tests and takes pictures: `-- --bot --seed 7 --time 60 --shots D:/somewhere --every 5` (and `--god`, `--depth 3`, `--boss`, `--gore` for six deaths to look at, `--title` to begin with the title, `--top` or `--deep` for the view from above, `--pause` to look at the menu).
 /// Not clever. It goes to the goal, hits what is near and shoots what is far.
 /// </summary>
 public sealed class Bot(Game game, string? shots, float every, float time, bool still = false)

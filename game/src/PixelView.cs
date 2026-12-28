@@ -24,9 +24,12 @@ public partial class PixelView : Control
 	public float Yaw, Tilt; public int Speed = 8;
 	public Vector3 Muzzle => Hands.Muzzle;
 	public bool First { get => _first; set { _first = value; if (IsInsideTree()) Lens(); } }
+	/// <summary>from above with perspective: what is near is bigger, and walls lean outwards</summary>
+	public bool Deep { get => _deep; set { _deep = value; if (IsInsideTree()) Lens(); } }
+	private bool _deep; private const float DeepFov = 40; private float Away => _deep ? Size2.Y / PerMetre / 2 / Mathf.Tan(Mathf.DegToRad(DeepFov / 2)) : 34;
 	private void Lens()
 	{
-		Hands.Visible = _first; if (_first) { Camera.Projection = Camera3D.ProjectionType.Perspective; Camera.Fov = 66; Camera.Near = 0.03f; Camera.Far = 90; } else { Camera.Projection = Camera3D.ProjectionType.Orthogonal; Camera.RotationDegrees = new(-Pitch, 0, 0); Camera.Near = 1; Camera.Far = 70; }
+		Hands.Visible = _first; if (_first) { Camera.Projection = Camera3D.ProjectionType.Perspective; Camera.Fov = 66; Camera.Near = 0.03f; Camera.Far = 90; } else { Camera.Projection = _deep ? Camera3D.ProjectionType.Perspective : Camera3D.ProjectionType.Orthogonal; Camera.Fov = DeepFov; Camera.RotationDegrees = new(-Pitch, 0, 0); Camera.Near = 1; Camera.Far = 70; }
 		var e = _air.Environment; e.VolumetricFogLength = _first ? 36 : 60; e.VolumetricFogDensity = _first ? 0.03f : 0.022f; e.AmbientLightEnergy = _first ? 0.045f : 0.025f; Fit();
 	}
 	public void Turn(Vector2 by) { var k = 0.00028f * Speed; Yaw -= by.X * k; Tilt = Mathf.Clamp(Tilt - by.Y * k, -1.35f, 1.35f); }
@@ -40,7 +43,7 @@ public partial class PixelView : Control
 		Hands.Tick(h, _bob, swing, dt);
 	}
 	private void Tell() { _look.SetShaderParameter("hurt", Hurt); _look.SetShaderParameter("dread", Dread); _look.SetShaderParameter("retro", Retro ? 1f : 0f); }
-	public bool Behind(Vector3 p) => _first && Camera.IsPositionBehind(p);
+	public bool Behind(Vector3 p) => (_first || _deep) && Camera.IsPositionBehind(p);
 	private Vector2 _rest; private Vector3 _focus; private float _shake; private readonly RandomNumberGenerator _dice = new();
 
 	public override void _Ready()
@@ -62,7 +65,7 @@ public partial class PixelView : Control
 	private void Fit()
 	{
 		var window = GetViewportRect().Size; if (window.Y < 10) return; Zoom = Math.Max(1, Mathf.RoundToInt(window.Y / Rows));
-		Size2 = new(Mathf.CeilToInt(window.X / Zoom) + Margin * 2, Mathf.CeilToInt(window.Y / Zoom) + Margin * 2); World.Size = Size2; if (!_first) Camera.Size = Size2.Y / PerMetre; _picture.Size = (Vector2)Size2 * Zoom;
+		Size2 = new(Mathf.CeilToInt(window.X / Zoom) + Margin * 2, Mathf.CeilToInt(window.Y / Zoom) + Margin * 2); World.Size = Size2; if (!_first && !_deep) Camera.Size = Size2.Y / PerMetre; _picture.Size = (Vector2)Size2 * Zoom;
 	}
 
 	public void Shake(float much) => _shake = Mathf.Min(1, _shake + much);
@@ -72,7 +75,8 @@ public partial class PixelView : Control
 	{
 		_focus = _focus.Lerp(focus, 1 - Mathf.Exp(-7 * dt)); _shake = Mathf.Max(0, _shake - dt * 2.6f); Hurt = Mathf.Max(0, Hurt - dt * 1.6f);
 		Tell();
-		var b = Camera.Basis; var s = _shake * _shake * 0.45f; var eye = _focus + b.Z * 34 + b.X * _dice.RandfRange(-s, s) + b.Y * _dice.RandfRange(-s, s);
+		var b = Camera.Basis; var s = _shake * _shake * 0.45f; var eye = _focus + b.Z * Away + b.X * _dice.RandfRange(-s, s) + b.Y * _dice.RandfRange(-s, s);
+		if (_deep) { Camera.Position = eye; _rest = Vector2.Zero; _picture.Position = -Vector2.One * Margin * Zoom; return; } // no grid to stand on when sizes change with distance
 		float x = eye.Dot(b.X) * PerMetre, y = eye.Dot(b.Y) * PerMetre, sx = Mathf.Round(x), sy = Mathf.Round(y);
 		Camera.Position = b.X * (sx / PerMetre) + b.Y * (sy / PerMetre) + b.Z * eye.Dot(b.Z); _rest = new(x - sx, y - sy);
 		_picture.Position = (new Vector2(-_rest.X, _rest.Y) - Vector2.One * Margin) * Zoom;

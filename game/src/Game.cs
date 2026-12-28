@@ -32,10 +32,10 @@ public partial class Game : Node
 	{
 		var args = OS.GetCmdlineUserArgs(); string? Arg(string n) { var i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
 		Seed = ulong.TryParse(Arg("--seed"), out var s) ? s : Dice.Bits() % 100000; God = args.Contains("--god"); if (Arg("--seed") != null) Dice = new Rng(Seed); if (int.TryParse(Arg("--depth"), out var d)) Depth = d;
-		View = new PixelView(); AddChild(View); Hud = new Hud { Game = this }; AddChild(Hud); AddChild(new Sfx()); Settings.Load(this); if (args.Contains("--top")) View.First = false; if (args.Contains("--first")) View.First = true; Input.MouseMode = Input.MouseModeEnum.Hidden; Load();
+		View = new PixelView(); AddChild(View); Hud = new Hud { Game = this }; AddChild(Hud); AddChild(new Sfx()); Settings.Load(this); if (args.Contains("--top")) View.First = false; if (args.Contains("--deep")) { View.First = false; View.Deep = true; } Input.MouseMode = Input.MouseModeEnum.Hidden; Load();
 		if (args.Contains("--boss")) { foreach (var n in Actors.OfType<Nest>().ToList()) n.Hurt(new Hit(9999, Vector2.Right)); Hero.At = Lab.Doors.Where(d => d.Room == Lab.Boss.Id).Select(d => new Vector2(d.Middle.X + 0.5f + d.Out.X * 2, d.Middle.Y + 0.5f + d.Out.Y * 2)).First(); Hero.Z = Lab.Ground(Hero.At.X, Hero.At.Y); Hero.Has[1] = Hero.Has[2] = true; Hero.Spare[1] = Hero.Spare[2] = 90; } // straight to the last room
 		if (args.Contains("--gore")) { Hero.At = new(Lab.Start.Middle.X + 0.5f, Lab.Start.Y + 4.6f); View.Yaw = Mathf.Pi; for (var i = 0; i < 6; i++) { Foe f = i % 3 == 1 ? new DeepOne() : i % 3 == 2 ? new Cultist() : new Infected(); var heavy = i < 4; Spawn(f, new(Lab.Start.X + 1.5f + i * (Lab.Start.W - 3) / 5f, Lab.Start.Y + 2.2f), true); After(0.5f + i * 0.25f, () => f.Hurt(new Hit(500, new Vector2(0.1f, -1).Normalized(), heavy ? 9 : 4))); } } // for judging blood: six deaths at the north wall of the airlock
-		if (args.Contains("--bot")) { _bot = new Bot(this, Arg("--shots"), float.Parse(Arg("--every") ?? "5", System.Globalization.CultureInfo.InvariantCulture), float.Parse(Arg("--time") ?? "60", System.Globalization.CultureInfo.InvariantCulture), args.Contains("--gore")); if (!args.Contains("--title")) Mode = Mode.Play; }
+		if (args.Contains("--bot")) { _bot = new Bot(this, Arg("--shots"), float.Parse(Arg("--every") ?? "5", System.Globalization.CultureInfo.InvariantCulture), float.Parse(Arg("--time") ?? "60", System.Globalization.CultureInfo.InvariantCulture), args.Contains("--gore")); if (!args.Contains("--title")) Mode = args.Contains("--pause") ? Mode.Pause : Mode.Play; }
 	}
 
 	// ---- a level ------------------------------------------------------------------------------------------
@@ -48,15 +48,27 @@ public partial class Game : Node
 		foreach (var r in Lab.Rooms)
 		{
 			Vector2 Free() { for (var i = 0; i < 60; i++) { var c = new Cell(rng.Int(r.X + 1, r.X + r.W - 2), rng.Int(r.Y + 1, r.Y + r.H - 2)); if (Lab.Walkable(c)) return new(c.X + 0.5f, c.Y + 0.5f); } return new(r.Middle.X + 0.5f, r.Middle.Y + 0.5f); }
-			if (r.Kind == RoomKind.Airlock) continue; var m = new Vector2(r.Middle.X + 0.5f, r.Middle.Y + 0.5f); if (r.Kind == RoomKind.PatientZero) { Enter(new Boss { Home = r }, m); Sigil(m, 6.2f, Eldritch.Mind); for (var i = 0; i < 3; i++) Enter(new Tentacle { Home = r }, Free()); for (var i = 0; i < 16; i++) { var side = i % 2 == 0; Weed(new(side ? rng.Range(r.X + 0.3f, r.X + r.W - 0.3f) : rng.Chance(0.5f) ? r.X + 0.25f : r.X + r.W - 0.25f, side ? r.Y + 0.25f : rng.Range(r.Y + 0.3f, r.Y + r.H - 0.3f)), rng.Range(0.9f, 2.3f)); } continue; }
+			if (r.Kind == RoomKind.Airlock) continue; var m = new Vector2(r.Middle.X + 0.5f, r.Middle.Y + 0.5f); if (r.Kind == RoomKind.PatientZero) { Enter((Seed + (ulong)Depth) % 2 == 0 ? new Dreamer { Home = r } : new PatientZero { Home = r }, m); Sigil(m, 6.2f, Eldritch.Mind); for (var i = 0; i < 3; i++) Enter(new Tentacle { Home = r }, Free()); for (var i = 0; i < 16; i++) { var side = i % 2 == 0; Weed(new(side ? rng.Range(r.X + 0.3f, r.X + r.W - 0.3f) : rng.Chance(0.5f) ? r.X + 0.25f : r.X + r.W - 0.25f, side ? r.Y + 0.25f : rng.Range(r.Y + 0.3f, r.Y + r.H - 0.3f)), rng.Range(0.9f, 2.3f)); } continue; }
 			if (r.HasNest) { Enter(new Nest { Home = r }, m); _nests++; } for (var i = rng.Int(1, 2) + (Depth + r.Depth) / 5 + (r.Hall ? 2 : 0); i > 0; i--) Enter(rng.Chance(0.4f) ? new DeepOne { Home = r } : new Infected { Home = r }, Free());
 			if (r.HasNest) { var idol = Actors.OfType<Nest>().Last(); for (var i = 0; i < 2; i++) { var p = m + Vector2.Right.Rotated(i * Mathf.Pi + 0.78f) * 2.7f; if (Lab.Walkable(new(Mathf.FloorToInt(p.X), Mathf.FloorToInt(p.Y)))) Enter(new Cultist { Home = r, Idol = idol }, p); } }
 			else if (r.Depth + Depth >= 4 && rng.Chance(0.5f)) Enter(rng.Chance(0.5f) ? new StarSpawn { Home = r } : new Brute { Home = r }, Free()); if (r.Depth + Depth >= 3 && rng.Chance(0.4f)) Enter(new MindEater { Home = r }, Free());
 			for (var i = r.HasNest ? 1 : rng.Chance(0.55f) ? rng.Int(1, 2) : 0; i > 0; i--) Enter(new Tentacle { Home = r }, Free());
 		}
+		Haunt(rng);
 		if (hero == null) { Hero = new Hero(); } Hero.At = new(Lab.Start.Middle.X + 0.5f, Lab.Start.Middle.Y + 0.5f); Hero.Game = this; Hero.Z = Lab.Ground(Hero.At.X, Hero.At.Y); _things.AddChild(Hero); if (hero == null) Hero.Begin(); else Hero.Position = Hero.Foot;
 		if (Depth == 1) { Drop(PickupKind.Shotgun, new(Hero.At.X + 2, Hero.At.Y)); }
 		{ var d = Lab.Doors.First(d => d.Room == Lab.Start.Id); View.Yaw = Actor.Yaw(new Vector2(d.Middle.X + 0.5f, d.Middle.Y + 0.5f) - Hero.At); View.Tilt = 0; } View.Jump(On(Hero.At, 0.8f)); Look(0); if (Mode != Mode.Title) Hud.Banner($"SUBLEVEL {Depth}", "SOMETHING DREAMS DOWN HERE. WAKE IT BADLY."); Flow.Fill(Hero.Cell); Tasks();
+	}
+	/// <summary>corridors are not safe either: walkers, sleepers and tentacles, well apart, and none near the door one starts behind</summary>
+	private void Haunt(Rng rng)
+	{
+		var spots = new List<Cell>(); for (var y = 1; y < Lab.Height - 1; y++) for (var x = 1; x < Lab.Width - 1; x++) { var c = new Cell(x, y); var free = true; for (var i = 0; i < 9 && free; i++) free = Lab.Hallway(new(x + i % 3 - 1, y + i / 3 - 1)); if (free) spots.Add(c); }
+		rng.Shuffle(spots); var taken = new List<Cell>(); static float Gap(Cell a, Cell b) => new Vector2(a.X - b.X, a.Y - b.Y).Length();
+		foreach (var c in spots)
+		{
+			if (taken.Count >= Math.Min(8 + Depth, 14)) break; if (Gap(c, Lab.Start.Middle) < 18 || taken.Any(t => Gap(t, c) < 13)) continue; taken.Add(c); var u = rng.Unit(); var at = new Vector2(c.X + 0.5f, c.Y + 0.5f);
+			Enter(u < 0.45f ? new Infected { Roams = true } : u < 0.62f ? new Infected() : u < 0.8f ? new Tentacle() : Depth > 1 && u > 0.93f ? new MindEater() : new DeepOne(), at);
+		}
 	}
 	private void Enter(Actor a, Vector2 at) { a.Game = this; a.At = at; a.Z = Lab.Ground(at.X, at.Y); Actors.Add(a); _things.AddChild(a); a.Begin(); }
 	public void Spawn(Foe f, Vector2 at, bool awake) { var (x, y) = Lab.Push(at.X, at.Y, Lab.Ground(at.X, at.Y), 0.4f); f.Awake = awake; Enter(f, new(x, y)); Bits.Goo(On(new(x, y), 0.3f), Vector3.Up, 8); }
@@ -66,16 +78,16 @@ public partial class Game : Node
 	{
 		if (_lift is { } lift) { Task = "TAKE THE LIFT DOWN"; Goal = lift; }
 		else if (_nests > 0) { Task = $"SILENCE THE NESTS: {_nests} LEFT"; Goal = Actors.OfType<Nest>().Where(n => !n.Dead).OrderBy(n => Flow.Steps(n.Cell)).ThenBy(n => n.At.DistanceSquaredTo(Hero.At)).FirstOrDefault()?.At; }
-		else { Task = "PATIENT ZERO IS UNLOCKED"; Goal = Actors.OfType<Boss>().FirstOrDefault()?.At; }
+		else { var b = Actors.OfType<Boss>().FirstOrDefault(); Task = $"{b?.Title} IS UNLOCKED"; Goal = b?.At; }
 	}
 	public void NestDown(Vector2 at)
 	{
 		_nests--; if (!Hero.Has[2]) Drop(PickupKind.Arc, at); else if (!Hero.HasAxe) Drop(PickupKind.Axe, at); else Drop(PickupKind.Ammo, at); Drop(PickupKind.Health, at);
-		if (_nests == 0) { World.Unlock(); Hud.Banner("CONTAINMENT ZERO IS OPEN", "THAT WAS A SAFETY FEATURE"); Sfx.Play("secured", 0, 0.8f); } else Hud.Banner("A NEST FALLS SILENT", $"{_nests} STILL SINGING");
+		if (_nests == 0) { World.Unlock(); Hud.Banner($"{Actors.OfType<Boss>().First().Room} IS OPEN", "THAT WAS A SAFETY FEATURE"); Sfx.Play("secured", 0, 0.8f); } else Hud.Banner("A NEST FALLS SILENT", $"{_nests} STILL SINGING");
 	}
-	public void Won(Vector2 at)
+	public void Won(Boss boss)
 	{
-		Boss = null; for (var i = 0; i < 2; i++) Drop(PickupKind.Health, at); if (!Hero.HasAxe) Drop(PickupKind.Axe, at); foreach (var f in Actors.OfType<Foe>().Where(f => f.Awake && !f.Dead).ToList()) f.Hurt(new Hit(9999, (f.At - at).Normalized(), 6)); Hud.Banner("PATIENT ZERO IS DEAD", "THAT WHICH IS DEAD WILL BE BILLED AGAIN");
+		var at = boss.At; 		Boss = null; for (var i = 0; i < 2; i++) Drop(PickupKind.Health, at); if (!Hero.HasAxe) Drop(PickupKind.Axe, at); foreach (var f in Actors.OfType<Foe>().Where(f => f.Awake && !f.Dead).ToList()) f.Hurt(new Hit(9999, (f.At - at).Normalized(), 6)); Hud.Banner($"{boss.Title} IS DEAD", boss.Epitaph);
 		var c = Lab.Boss.Middle; _lift = new(c.X + 0.5f, c.Y + 0.5f); var k = new MeshKit(); k.Paint(new(0.3f, 0.33f, 0.36f), 0.3f, 0.8f).Tube(Vector3.Zero, 1.3f, 1.2f, 0.1f, 16); k.Paint(new(0.3f, 1f, 0.7f), 0.3f, 0, 3, 3).Tube(new(0, 0.1f, 0), 0.9f, 0.9f, 0.02f, 16); k.Paint(new(0.3f, 0.33f, 0.36f), 0.3f, 0.8f).Tube(new(0, 0.12f, 0), 0.75f, 0.75f, 0.02f, 16); var n = new MeshInstance3D { Mesh = k.Mesh(LabKit.Material), Position = On(_lift.Value) }; _things.AddChild(n); n.AddChild(new OmniLight3D { Position = new(0, 1, 0), LightColor = new(0.3f, 1f, 0.7f), LightEnergy = 3, OmniRange = 6, LightVolumetricFogEnergy = 4 }); Tasks();
 	}
 	public void Lost() { After(1.6f, () => Mode = Mode.Over); }
@@ -105,7 +117,7 @@ public partial class Game : Node
 		foreach (var p in _dead) if (!p.Done) p.Tick(dt); World.Update(dt, Hero.At, Hero.Z, Hero.Dread, Actors.OfType<Foe>().Where(f => f.Awake).Select(f => f.At)); if (Dice.Chance(dt * 14)) Bits.Mote(new(Hero.At.X + Dice.Range(-11, 11), Hero.Z + Dice.Range(0.2f, 2.4f), Hero.At.Y + Dice.Range(-7, 7)), new(0.2f, 0.9f, 0.7f)); Bits.Tick(dt); if (!Hero.Dead) Madness(dt);
 
 		Hint = ""; if (_lift is { } l && Hero.At.DistanceTo(l) < 1.7f) { Hint = "E  GO DEEPER"; if (_in.Use) { Depth++; Hero.Hp = Mathf.Min(Hero.MaxHp, Hero.Hp + 40); Load(); return; } }
-		var room = Lab.RoomAt(Hero.Cell); if (room != null && room.Id != _room) { _room = room.Id; if (Mode == Mode.Play && _time > 1) Hud.Banner(room.Kind switch { RoomKind.BioLab => "BIOLOGY", RoomKind.ChemStore => "CHEMICAL STORAGE", RoomKind.LoadingBay => "LOADING BAY", RoomKind.PatientZero => "CONTAINMENT ZERO", var k => k.ToString().ToUpperInvariant() }, room.HasNest && Actors.OfType<Nest>().Any(n => n.Home == room) ? "SOMETHING GREW HERE" : ""); }
+		var room = Lab.RoomAt(Hero.Cell); if (room != null && room.Id != _room) { _room = room.Id; if (Mode == Mode.Play && _time > 1) Hud.Banner(room.Kind == RoomKind.PatientZero ? Actors.OfType<Boss>().FirstOrDefault()?.Room ?? "SILENCE" : Fittings.Name(room.Kind), room.HasNest && Actors.OfType<Nest>().Any(n => n.Home == room) ? "SOMETHING GREW HERE" : ""); }
 	}
 
 	/// <summary>nobody stands in anybody else</summary>
@@ -332,11 +344,13 @@ public partial class Game : Node
 			case Key.Key1 or Key.Key2 or Key.Key3: var n = (int)(k.PhysicalKeycode - Key.Key1) + 1; if (Mode == Mode.Cards) _in.Pick = n; else _in.Swap = n; break;
 			case Key.Escape: if (Mode is Mode.Play or Mode.Pause) Mode = Mode == Mode.Pause ? Mode.Play : Mode.Pause; else if (Mode == Mode.Title) GetTree().Quit(); break; case Key.Q: if (Mode is Mode.Pause) GetTree().Quit(); break;
 			case Key.Minus or Key.KpSubtract: Loud(Sfx.Volume - 1); break; case Key.Equal or Key.KpAdd: Loud(Sfx.Volume + 1); break; case Key.M: Hud.BigMap = !Hud.BigMap; break;
-			case Key.Bracketleft: Quick(-1); break; case Key.Bracketright: Quick(1); break; case Key.V: Switch(); break;
+			case Key.Bracketleft: Quick(-1); break; case Key.Bracketright: Quick(1); break; case Key.V: Switch(); break; case Key.P: Bend(); break;
 			case Key.F: Hero.Torch = !Hero.Torch; if (!Sfx.Play("torch_click", -4)) Sfx.Play("blip", -12, 0.6f); break;
 			case Key.F2: View.Retro = !View.Retro; break; case Key.F11: Full(); break;
 		}
 	}
+	/// <summary>the view from above, flat or with depth</summary>
+	public void Bend() { View.Deep = !View.Deep; if (!View.First) Hud.Banner(View.Deep ? "PERSPECTIVE" : "ORTHOGRAPHIC"); Settings.Save(this); }
 	public void Full() { var w = GetWindow(); w.Mode = w.Mode == Window.ModeEnum.Fullscreen ? Window.ModeEnum.Windowed : Window.ModeEnum.Fullscreen; Settings.Save(this); }
 	private void Loud(int v) { Sfx.Loud(v); Hud.Banner($"VOLUME {Sfx.Volume}"); Settings.Save(this); }
 	private void Quick(int by) { View.Speed = Math.Clamp(View.Speed + by, 1, 20); Hud.Banner($"MOUSE SPEED {View.Speed}"); Settings.Save(this); }
@@ -349,8 +363,8 @@ public static class Settings
 	private const string File = "user://settings.cfg"; private static bool Released => OS.HasFeature("template"); private static bool Bot => OS.GetCmdlineUserArgs().Contains("--bot");
 	public static void Load(Game g)
 	{
-		var c = new ConfigFile(); if (Bot || c.Load(File) != Error.Ok) return; g.View.First = (bool)c.GetValue("view", "first", true); g.View.Speed = Math.Clamp((int)c.GetValue("view", "speed", 8), 1, 20);
+		var c = new ConfigFile(); if (Bot || c.Load(File) != Error.Ok) return; g.View.First = (bool)c.GetValue("view", "first", true); g.View.Deep = (bool)c.GetValue("view", "deep", false); g.View.Speed = Math.Clamp((int)c.GetValue("view", "speed", 8), 1, 20);
 		if (!Released) return; Sfx.Loud((int)c.GetValue("sound", "volume", Sfx.Volume)); if ((bool)c.GetValue("view", "full", false)) g.GetWindow().Mode = Window.ModeEnum.Fullscreen;
 	}
-	public static void Save(Game g) { if (Bot) return; var c = new ConfigFile(); c.Load(File); c.SetValue("view", "first", g.View.First); c.SetValue("view", "speed", g.View.Speed); if (Released) { c.SetValue("sound", "volume", Sfx.Volume); c.SetValue("view", "full", g.GetWindow().Mode == Window.ModeEnum.Fullscreen); } c.Save(File); }
+	public static void Save(Game g) { if (Bot) return; var c = new ConfigFile(); c.Load(File); c.SetValue("view", "first", g.View.First); c.SetValue("view", "speed", g.View.Speed); c.SetValue("view", "deep", g.View.Deep); if (Released) { c.SetValue("sound", "volume", Sfx.Volume); c.SetValue("view", "full", g.GetWindow().Mode == Window.ModeEnum.Fullscreen); } c.Save(File); }
 }

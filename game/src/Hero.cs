@@ -43,7 +43,7 @@ public partial class Hero : Actor
 	{
 		MaxHp = Hp = 100; Radius = 0.32f; Tall = 1.7f; Puppet = Puppet.Create("res://assets/characters/hero/hero.glb", new(0.3f, 0.7f, 1f, 0.25f)); AddChild(Puppet); Skins.AddRange(Puppet.Skins); Puppet.Play("pistol_ready"); _hand = Puppet.Hold("hand_r_socket");
 		foreach (var n in (string[])["wrench", "axe", "pistol", "shotgun", "arc"]) { var m = Game.Model(n, 1.35f, Vector3.Zero, Vector3.Zero); _hand.AddChild(m); _models[n] = m; }
-		AddChild(_torch = new SpotLight3D { Position = new(0, 1.5f, 0), SpotRange = 14, SpotAngle = 30, SpotAngleAttenuation = 0.45f, SpotAttenuation = 0.75f, ShadowBlur = 0.4f, LightSpecular = 0.3f, LightEnergy = 13, LightColor = new(1f, 0.95f, 0.86f), ShadowEnabled = true, ShadowBias = 0.05f, LightVolumetricFogEnergy = 2.2f, RotationOrder = EulerOrder.Yxz });
+		AddChild(_torch = new SpotLight3D { Position = new(0, 1.5f, 0), SpotRange = 14, SpotAngle = 30, SpotAngleAttenuation = 0.45f, SpotAttenuation = 0.75f, ShadowBlur = 0.4f, LightSpecular = 0.45f, LightEnergy = 13, LightColor = new(1f, 0.95f, 0.86f), ShadowEnabled = true, ShadowBias = 0.05f, LightVolumetricFogEnergy = 2.2f, RotationOrder = EulerOrder.Yxz });
 		AddChild(_aura = new OmniLight3D { Position = new(0, 2.6f, 0.6f), OmniRange = 3, LightEnergy = 0.7f, LightColor = new(1f, 0.9f, 0.78f), LightVolumetricFogEnergy = 0, LightSpecular = 0.2f });
 		Position = Foot; Show("pistol");
 	}

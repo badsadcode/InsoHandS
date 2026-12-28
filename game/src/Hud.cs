@@ -9,7 +9,7 @@ public partial class Hud : Control
 	private const string Glyphs = "0000000000 00005F0000 0007000700 147F147F14 242A7F2A12 2313086462 3649552250 0005030000 001C224100 0041221C00 082A1C2A08 08083E0808 0050300000 0808080808 0060600000 2010080402 " +
 		"3E5149453E 00427F4000 4261514946 2141454B31 1814127F10 2745454539 3C4A494930 0171090503 3649494936 064949291E 0036360000 0056360000 0008142241 1414141414 4122140800 0201510906 324979413E " +
 		"7E1111117E 7F49494936 3E41414122 7F4141221C 7F49494941 7F09090101 3E41415132 7F0808087F 00417F4100 2040413F01 7F08142241 7F40404040 7F0204027F 7F0408107F 3E4141413E 7F09090906 3E4151215E 7F09192946 4649494931 01017F0101 3F4040403F 1F2040201F 7F2018207F 6314081463 0304780403 6151494543";
-	private static readonly Texture2D Font = MakeFont();
+	public static readonly Texture2D Font = MakeFont();
 	public Game Game = null!; private sealed class Word { public Vector3 At; public string Text = ""; public Color C; public float Age; public bool Big; }
 	private readonly List<Word> _words = []; private string _banner = "", _sub = ""; private float _bannerAge = 9, _shownHp = 100; private Vector2 _screen;
 	private static readonly Color Acid = new(0.3f, 1f, 0.72f), Ink = new(0.03f, 0.04f, 0.06f, 0.82f), Pale = new(0.85f, 0.92f, 0.92f), Dim = new(0.45f, 0.55f, 0.58f), Blood = new(0.95f, 0.22f, 0.2f), Gold = new(1f, 0.75f, 0.25f);
@@ -63,7 +63,7 @@ public partial class Hud : Control
 		for (var i = 0; i < 3; i++) if (hero.Has[i]) Text(new(x + 88 + i * 10, y - 10), $"{i + 1}", i == hero.Weapon ? Gold : Dim);
 		var wide = Game.Task.Length * 6 + 15; Nine("hud_task_frame", new(8, 8, wide, 16), 6); Text(new(16, 13), Game.Task, Gold); Text(new(12, 28), $"SUBLEVEL {Game.Depth}   KILLS {hero.Kills}", Dim); if (!BigMap) Plan(new(w - 80, 8, 72, 56), 2);
 
-		if (Game.Boss is { Dead: false } b) { Fill(w / 2 - 110, h - 62, 220, 6, b.Hp / b.MaxHp, new(0.85f, 0.15f, 0.4f)); Draw("hud_boss_frame", w / 2 - 122, h - 72); Text(new(w / 2, h - 84), "PATIENT ZERO", new(1f, 0.5f, 0.6f), 1, 1); }
+		if (Game.Boss is { Dead: false } b) { Fill(w / 2 - 110, h - 62, 220, 6, b.Hp / b.MaxHp, new(0.85f, 0.15f, 0.4f)); Draw("hud_boss_frame", w / 2 - 122, h - 72); Text(new(w / 2, h - 84), b.Title, new(1f, 0.5f, 0.6f), 1, 1); }
 		if (Game.Goal is { } goal && Game.Mode == Mode.Play)
 		{
 			var spot = Game.On(goal, 1.4f); var behind = Game.View.Behind(spot); var p = Game.View.ToScreen(spot); var mid = new Vector2(w, h) / 2; var far = Mathf.RoundToInt(goal.DistanceTo(hero.At)); if (behind) { p = mid * 2 - p; p.Y = h; }
@@ -97,19 +97,19 @@ public partial class Hud : Control
 
 	// ---- pause menu ---------------------------------------------------------------------------------------
 
-	private Rect2 Board => new(_screen.X / 2 - 110, _screen.Y / 2 - 98, 220, 204); private Rect2 Track(int i) => new(Board.Position + new Vector2(96, 48 + i * 20), new(100, 8)); private Rect2 Tick(int i) => new(Board.Position + new Vector2(20, 90 + i * 17), new(180, 13)); private Rect2 Push(int i) => new(Board.Position + new Vector2(20 + i * 93, 172), new(87, 20));
+	private Rect2 Board => new(_screen.X / 2 - 110, _screen.Y / 2 - 106, 220, 221); private Rect2 Track(int i) => new(Board.Position + new Vector2(96, 48 + i * 20), new(100, 8)); private Rect2 Tick(int i) => new(Board.Position + new Vector2(20, 90 + i * 17), new(180, 13)); private Rect2 Push(int i) => new(Board.Position + new Vector2(20 + i * 93, 189), new(87, 20));
 	private void Pause(float w, float h)
 	{
 		Box(0, 0, w, h, new(0, 0, 0, 0.55f)); DrawTextureRect(Pic("pause_overlay"), new(0, 0, w, h), false); var b = Board; Nine("panel", b, 12); var m = Mouse; Text(new(w / 2, b.Position.Y + 14), "PAUSED", Pale, 2, 1); Draw("divider", w / 2 - 80, b.Position.Y + 34);
 		foreach (var (i, name, part) in ((int, string, float)[])[(0, "VOLUME", Sfx.Volume / 10f), (1, "MOUSE", (Game.View.Speed - 1) / 19f)]) { var t = Track(i); Text(new(b.Position.X + 20, t.Position.Y), name, Pale); Nine("slider_track", t, 4); Draw("slider_knob", t.Position.X + part * (t.Size.X - 9), t.Position.Y - 3); }
-		foreach (var (i, name, on) in ((int, string, bool)[])[(0, "FIRST PERSON (V)", Game.View.First), (1, "FULL SCREEN (F11)", GetWindow().Mode == Window.ModeEnum.Fullscreen), (2, "PIXEL PALETTE (F2)", Game.View.Retro), (3, "BIG MAP (M)", BigMap)]) { var t = Tick(i); Frame("checkbox", t.Position.X, t.Position.Y, on ? 1 : 0, 2); Text(t.Position + new Vector2(18, 2), name, t.HasPoint(m) ? Acid : Pale); }
+		foreach (var (i, name, on) in ((int, string, bool)[])[(0, "FIRST PERSON (V)", Game.View.First), (1, "FULL SCREEN (F11)", GetWindow().Mode == Window.ModeEnum.Fullscreen), (2, "PIXEL PALETTE (F2)", Game.View.Retro), (3, "BIG MAP (M)", BigMap), (4, "DEPTH FROM ABOVE (P)", Game.View.Deep)]) { var t = Tick(i); Frame("checkbox", t.Position.X, t.Position.Y, on ? 1 : 0, 2); Text(t.Position + new Vector2(18, 2), name, t.HasPoint(m) ? Acid : Pale); }
 		foreach (var (i, name) in ((int, string)[])[(0, "GO ON (ESC)"), (1, "QUIT (Q)")]) { var t = Push(i); var over = t.HasPoint(m); Nine(over ? Input.IsMouseButtonPressed(MouseButton.Left) ? "button_pressed" : "button_hover" : "button_normal", t, 7); Text(new(t.GetCenter().X + 2, t.Position.Y + 7), name, over ? Acid : Pale, 1, 1); }
 	}
 	/// <summary>a click in the pause menu, or the mouse moving on with the button held</summary>
 	public void Menu(Vector2 m, bool held)
 	{
 		for (var i = 0; i < 2; i++) if (Track(i).Grow(5).HasPoint(m)) { var u = Mathf.Clamp((m.X - Track(i).Position.X - 4) / (Track(i).Size.X - 9), 0, 1); if (i == 0) Sfx.Loud(Mathf.RoundToInt(u * 10)); else Game.View.Speed = 1 + Mathf.RoundToInt(u * 19); Settings.Save(Game); } if (held) return;
-		if (Tick(0).HasPoint(m)) Game.Switch(); if (Tick(1).HasPoint(m)) Game.Full(); if (Tick(2).HasPoint(m)) Game.View.Retro = !Game.View.Retro; if (Tick(3).HasPoint(m)) BigMap = !BigMap; if (Push(0).HasPoint(m)) Game.Mode = Mode.Play; if (Push(1).HasPoint(m)) GetTree().Quit(); Sfx.Play("blip", -12);
+		if (Tick(0).HasPoint(m)) Game.Switch(); if (Tick(1).HasPoint(m)) Game.Full(); if (Tick(2).HasPoint(m)) Game.View.Retro = !Game.View.Retro; if (Tick(3).HasPoint(m)) BigMap = !BigMap; if (Tick(4).HasPoint(m)) Game.Bend(); if (Push(0).HasPoint(m)) Game.Mode = Mode.Play; if (Push(1).HasPoint(m)) GetTree().Quit(); Sfx.Play("blip", -12);
 	}
 	private Vector2 Mouse => (GetViewport().GetMousePosition() / Game.View.Zoom).Floor();
 	private void Cursor() => Draw("cursor", Mouse.X, Mouse.Y);
@@ -134,7 +134,7 @@ public partial class Hud : Control
 	private void Title(float w, float h)
 	{
 		var t = Pic("title_background"); var k = Mathf.Max(w / t.GetWidth(), h / t.GetHeight()); DrawTextureRect(t, new((new Vector2(w, h) - t.GetSize() * k) / 2, t.GetSize() * k), false); Text(new(w / 2, h * 0.13f), "INSOHANDS", Acid, 5, 1); Text(new(w / 2, h * 0.13f + 44), "WORKING TITLE. BLAME THE CHAT.", Dim, 1, 1); Box(0, h * 0.55f, w, 108, new(0, 0, 0, 0.45f));
-		string[] lines = ["WASD  WALK     MOUSE  LOOK     SHIFT  RUN, LOUDLY     SPACE  ROLL", "LEFT MOUSE  WRENCH, THREE HITS MAKE A COMBO", "RIGHT MOUSE  GUN, STAND STILL TO AIM     1 2 3  CHANGE IT     R  RELOAD", "F  TORCH     E  USE     M  MAP     V  SEE IT FROM ABOVE     ESC  OPTIONS", "WALK AGAINST A LADDER TO CLIMB IT. LIFTS LEAVE WHEN YOU STEP ON", "SOME OF THE EQUIPMENT IS ONLY PRETENDING. SO IS THE FLOOR"]; for (var i = 0; i < lines.Length; i++) Text(new(w / 2, h * 0.55f + 8 + i * 13), lines[i], i == 5 ? Blood : Pale, 1, 1);
+		string[] lines = ["WASD  WALK     MOUSE  LOOK     SHIFT  RUN, LOUDLY     SPACE  ROLL", "LEFT MOUSE  WRENCH, THREE HITS MAKE A COMBO", "RIGHT MOUSE  GUN, STAND STILL TO AIM     1 2 3  CHANGE IT     R  RELOAD", "F  TORCH     E  USE     M  MAP     V  VIEW FROM ABOVE     P  ITS PERSPECTIVE     ESC  OPTIONS", "WALK AGAINST A LADDER TO CLIMB IT. LIFTS LEAVE WHEN YOU STEP ON", "SOME OF THE EQUIPMENT IS ONLY PRETENDING. SO IS THE FLOOR"]; for (var i = 0; i < lines.Length; i++) Text(new(w / 2, h * 0.55f + 8 + i * 13), lines[i], i == 5 ? Blood : Pale, 1, 1);
 		Text(new(w / 2, h * 0.9f), "CLICK TO ENTER THE LABORATORY", Gold with { A = 0.6f + 0.4f * Mathf.Sin(Time.GetTicksMsec() / 300f) }, 1, 1); Cursor();
 	}
 }

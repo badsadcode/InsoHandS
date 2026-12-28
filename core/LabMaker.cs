@@ -1,14 +1,15 @@
 namespace InsoHandS.Core;
 
 /// <summary>
-/// Seed and depth in, laboratory out. A few big halls and a handful of small rooms are scattered, each on its own level. All corridors lie at
+/// Seed and depth in, laboratory out. Some big halls and a handful of rooms are scattered, each on its own level.
+/// It is played in first person, so everything is wide: 7 m between halls, 5 m elsewhere, and rooms with space to step aside in. All corridors lie at
 /// height zero, so they may meet as they like; a room that is higher or lower gets stairs, a lift or a ladder right outside its door.
 /// What a room is for decides its shape and what stands in it (<see cref="Layouts"/>). The idea of rooms with a job, and of stairs, lifts
 /// and ladders as interchangeable connectors, comes from BadLevel / NoorLevel.
 /// </summary>
 public static class LabMaker
 {
-	private const int Gap = 9, Edge = 5; private const float Hallway = 2.8f;
+	private const int Gap = 11, Edge = 6; private const float Hallway = 3.2f, Street = 4.4f;
 	private readonly record struct Box(int X, int Y, int W, int H) { public bool Holds(Cell c) => c.X >= X && c.Y >= Y && c.X < X + W && c.Y < Y + H; public Box Grow(int n) => new(X - n, Y - n, W + 2 * n, H + 2 * n); }
 	private sealed class Plan { public readonly List<Box> Ways = [], Keep = []; public readonly Dictionary<Door, Cell> Ends = []; }
 
@@ -21,38 +22,42 @@ public static class LabMaker
 
 	private static Lab? Try(Rng rng, int depth)
 	{
-		var lab = new Lab(126, 104); var plan = new Plan();
+		var lab = new Lab(160, 134); var plan = new Plan();
 		bool Place(RoomKind kind, int w, int h, int cut = 0, float tall = 3.2f, bool hall = false, int dais = 0, params float[] levels)
 		{
-			for (var i = 0; i < 150; i++)
+			// of a few places that are free, the one nearest to everybody else: nobody comes here for the corridors
+			(int X, int Y)? best = null; var least = double.MaxValue; var found = 0;
+			for (var i = 0; i < 200 && found < 9; i++)
 			{
 				int x = rng.Int(Edge, lab.Width - Edge - w), y = rng.Int(Edge, lab.Height - Edge - h);
 				if (lab.Rooms.Any(r => x < r.X + r.W + Gap && r.X < x + w + Gap && y < r.Y + r.H + Gap && r.Y < y + h + Gap)) continue;
-				lab.Rooms.Add(new Room { Id = lab.Rooms.Count, Kind = kind, X = x, Y = y, W = w, H = h, Cut = cut, Tall = tall, Hall = hall, Dais = dais, Base = rng.Pick(levels) }); return true;
+				found++; double fx = x + w / 2.0 - lab.Width / 2.0, fy = y + h / 2.0 - lab.Height / 2.0, far = Math.Sqrt(fx * fx + fy * fy) * 0.5 + lab.Rooms.Sum(r => Math.Sqrt(Math.Pow(x + w / 2.0 - r.Middle.X, 2) + Math.Pow(y + h / 2.0 - r.Middle.Y, 2))) / Math.Max(1, lab.Rooms.Count); if (far < least) { least = far; best = (x, y); }
 			}
+			if (best is { } at) { lab.Rooms.Add(new Room { Id = lab.Rooms.Count, Kind = kind, X = at.X, Y = at.Y, W = w, H = h, Cut = cut, Tall = tall, Hall = hall, Dais = dais, Base = rng.Pick(levels) }); return true; }
 			return false;
 		}
-		if (!Place(RoomKind.PatientZero, 27, 21, 5, 6.5f, true, 0, -3, -4)) return null;
-		RoomKind[] halls = [RoomKind.Atrium, RoomKind.Reactor, RoomKind.LoadingBay, RoomKind.Hydroponics, RoomKind.Canteen]; rng.Shuffle(halls);
+		if (!Place(RoomKind.PatientZero, 34, 28, 6, 8, true, 0, -3, -4)) return null;
+		if (!Place(RoomKind.Atrium, 36, 26, 6, 7.5f, true, 8, 0, 0, -3)) return null; // the heart of the place, always
+		RoomKind[] halls = [RoomKind.Reactor, RoomKind.LoadingBay, RoomKind.Hydroponics, RoomKind.Canteen]; rng.Shuffle(halls);
 		foreach (var k in halls.Take(3))
 			if (!(k switch
 			{
-				RoomKind.Atrium => Place(k, 28, 20, 5, 6.5f, true, 8, 0, 0, -3), RoomKind.Reactor => Place(k, 24, 21, 5, 6, true, 0, -3, 0, 3), RoomKind.LoadingBay => Place(k, 28, 18, 0, 5.5f, true, 7, 0, 3),
-				RoomKind.Hydroponics => Place(k, 24, 16, 2, 4.4f, true, 0, 0, 3, -3), _ => Place(k, 20, 14, 0, 3.8f, true, 0, 0, 3),
+				RoomKind.Reactor => Place(k, 32, 28, 6, 7, true, 0, -3, 0, 3), RoomKind.LoadingBay => Place(k, 38, 26, 0, 6.5f, true, 7, 0, 3),
+				RoomKind.Hydroponics => Place(k, 30, 22, 2, 5, true, 0, 0, 3, -3), _ => Place(k, 26, 20, 0, 4.4f, true, 0, 0, 3),
 			})) return null;
-		var want = lab.Rooms.Count + Math.Min(4 + depth / 2, 7); while (lab.Rooms.Count < want && Place(RoomKind.BioLab, rng.Int(10, 15), rng.Int(9, 12), 0, 3.2f, false, 0, 0, 0, 3, -3)) { }
-		if (lab.Rooms.Count < 8) return null;
+		var want = lab.Rooms.Count + Math.Min(4 + depth / 2, 7); while (lab.Rooms.Count < want && Place(RoomKind.BioLab, rng.Int(14, 20), rng.Int(12, 16), 0, 3.7f, false, 0, 0, 0, 3, -3)) { }
+		if (lab.Rooms.Count < 9) return null;
 
 		foreach (var r in lab.Rooms)
 		{
 			for (var y = 0; y < r.H; y++) for (var x = 0; x < r.W; x++)
 				{ int u = Math.Min(x, r.W - 1 - x), v = Math.Min(y, r.H - 1 - y); if (u + v < r.Cut) continue; var c = new Cell(r.X + x, r.Y + y); lab[c] = Tile.Floor; lab.Shape(c, r.Base, r.Base + r.Tall); }
-			if (r.Kind == RoomKind.Reactor) r.Heart = new(r.X + r.W / 2, r.Y + r.H - 4);
+			if (r.Kind == RoomKind.Reactor) r.Heart = new(r.X + r.W / 2, r.Y + r.H - 5);
 		}
 		if (!Join(lab, plan, rng)) return null;
 		if (Enum.GetValues<WayKind>().Any(k => lab.Ways.All(w => w.Kind != k))) return null; // one of each, always
 		Walls(lab); if (!Cast(lab, rng)) return null;
-		foreach (var room in lab.Rooms) new Layouts(lab, room, rng, depth).Fill();
+		foreach (var room in lab.Rooms) new Layouts(lab, room, rng, depth).Fill(); Cover(lab, rng);
 		return lab.Gear.Count(g => g.Alive) >= 5 ? lab : null; // a quiet laboratory is a boring one
 	}
 
@@ -68,17 +73,17 @@ public static class LabMaker
 			var (a, b) = (from x in done from y in lab.Rooms where !done.Contains(y) && (x.Id != 0 || done.Count == 1) orderby Far(x, y), x.Id, y.Id select (x, y)).First();
 			links.Add((a, b)); done.Add(b);
 		}
-		var more = (from x in lab.Rooms from y in lab.Rooms where x.Id < y.Id && x.Id != 0 && !links.Any(l => (l.A == x && l.B == y) || (l.A == y && l.B == x)) orderby Far(x, y) select (x, y)).Take(5).ToList();
-		var must = links.Count; foreach (var l in more) if (rng.Chance(0.6f)) links.Add(l);
+		var more = (from x in lab.Rooms from y in lab.Rooms where x.Id < y.Id && x.Id != 0 && !links.Any(l => (l.A == x && l.B == y) || (l.A == y && l.B == x)) orderby Far(x, y) select (x, y)).Take(7).ToList();
+		var must = links.Count; foreach (var l in more) if (rng.Chance(0.75f)) links.Add(l);
 
 		var middle = new HashSet<Cell>();
 		for (var i = 0; i < links.Count; i++)
 		{
 			var (a, b) = links[i]; if (DoorTo(lab, plan, a, b, rng) is not { } from || DoorTo(lab, plan, b, a, rng) is not { } to) { if (i < must) return false; continue; }
 			if (Path(lab, plan, plan.Ends[from], plan.Ends[to], middle) is not { } path) { if (i < must) return false; continue; }
-			var wide = a.Hall || b.Hall ? 2 : 1; foreach (var c in path) middle.Add(c);
+			var street = a.Hall && b.Hall; var wide = street ? 3 : 2; foreach (var c in path) middle.Add(c);
 			foreach (var c in path) for (var y = -wide; y <= wide; y++) for (var x = -wide; x <= wide; x++)
-					{ var n = c + new Cell(x, y); if (lab[n] != Tile.Void || plan.Keep.Any(k => k.Holds(n))) continue; lab[n] = Tile.Floor; lab.Shape(n, 0, Hallway); }
+					{ var n = c + new Cell(x, y); if (lab[n] != Tile.Void || !lab.Rooms.All(r => n.X < r.X - 1 || n.Y < r.Y - 1 || n.X > r.X + r.W || n.Y > r.Y + r.H) || plan.Keep.Any(k => k.Holds(n))) continue; lab[n] = Tile.Floor; lab.Shape(n, 0, street ? Street : Hallway); }
 		}
 		// a door whose corridor never came leads nowhere
 		foreach (var d in lab.Doors) { if (!lab.Open(plan.Ends[d])) return false; foreach (var t in d.Tiles) { lab[t] = Tile.Door; lab.Shape(t, lab.Rooms[d.Room].Base, lab.Rooms[d.Room].Base + 2.3f); } }
@@ -160,6 +165,21 @@ public static class LabMaker
 			}
 		}
 		return null;
+	}
+
+	/// <summary>Things left standing along the corridors: something to duck behind, some of it explosive. Only against straight walls with room to pass.</summary>
+	private static void Cover(Lab lab, Rng rng)
+	{
+		var last = new List<Cell>();
+		for (var y = 1; y < lab.Height - 1; y++) for (var x = 1; x < lab.Width - 1; x++)
+			{
+				var c = new Cell(x, y); if (lab[c] != Tile.Floor || lab.RoomAt(c) != null || !rng.Chance(0.14f) || last.Any(o => Math.Abs(o.X - x) + Math.Abs(o.Y - y) < 5)) continue;
+				foreach (var side in Cell.Sides)
+				{
+					var along = new Cell(side.Y, side.X); bool Fits() { for (var k = -2; k <= 2; k++) { if (lab[c + side + along * k] != Tile.Wall) return false; for (var i = 0; i < 4; i++) { var n = c + side * -i + along * k; if (lab[n] != Tile.Floor || !lab.Walkable(n) || lab.RoomAt(n) != null || lab.Floor(n) != 0 || lab.LiftAt(n) != null || lab.RampAt(n) != null || lab.LadderAt(n) != null) return false; } } return true; }
+					if (!Fits()) continue; var kind = rng.Pick([GearKind.Crate, GearKind.Crate, GearKind.Barrel, GearKind.GasCylinder, GearKind.LabCart, GearKind.Locker, GearKind.Freezer]); if (Gear.Footprint(kind) != (1, 1)) kind = GearKind.Crate; var g = new Gear(kind, c, 1, 1, side * -1, false, (uint)rng.Bits()); lab.Block(c, true); lab.Top(c, Gear.High(kind)); lab.Gear.Add(g); last.Add(c); break;
+				}
+			}
 	}
 
 	private static void Walls(Lab lab)

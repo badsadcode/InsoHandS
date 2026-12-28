@@ -55,17 +55,20 @@ public partial class Infected : Foe
 {
 	protected override bool Red => true;
 	private Puppet _p = null!; private enum S { Sleep, Rise, Chase, Claw, Reel } private S _s; private float _t; private bool _hit; private string _run = "zombie_walk";
+	/// <summary>walks up and down the corridors instead of sleeping, until it notices somebody</summary>
+	public bool Roams; private Cell _beat; private Cell? _goal; private float _pause; protected override float Sight => Roams ? 9 : base.Sight;
 	public override void Begin()
 	{
 		MaxHp = Hp = 46 * Game.Tough; Radius = 0.33f; Worth = 2; Face = Game.Dice.Range(0, 6.2f); Speed = Game.Dice.Chance(0.2f) ? 3.7f : Game.Dice.Range(1.3f, 1.9f); if (Speed > 3) _run = "zombie_run"; // one in five has not heard that this is the slow kind
-		_p = Puppet.Create($"res://assets/characters/{(Game.Dice.Chance(0.6f) ? "infected_coat/infected_coat" : "infected_tech/infected_tech")}.glb", new(0.2f, 1f, 0.65f, 0.5f)); AddChild(_p); Skin(_p.Skins); _p.Play(Awake ? _run : "zombie_dormant"); if (Awake) _s = S.Chase; Position = Foot;
+		_p = Puppet.Create($"res://assets/characters/{(Game.Dice.Chance(0.6f) ? "infected_coat/infected_coat" : "infected_tech/infected_tech")}.glb", new(0.2f, 1f, 0.65f, 0.5f)); AddChild(_p); Skin(_p.Skins); _p.Play(Awake ? _run : Roams ? "idle_zombie" : "zombie_dormant"); if (Awake) _s = S.Chase; Position = Foot;
 	}
-	protected override void Woken() { _s = S.Rise; _t = 0; _p.Play("zombie_rise", 1.7f, false); if (!Sfx.Play("infected_moan", -4)) Sfx.Play("scream_short", -13, 0.8f); }
+	protected override void Woken() { _t = 0; if (Roams) _s = S.Chase; else { _s = S.Rise; _p.Play("zombie_rise", 1.7f, false); } if (!Sfx.Play("infected_moan", -4)) Sfx.Play("scream_short", -13, 0.8f); }
 	public override void Tick(float dt)
 	{
 		base.Tick(dt); if (Dead) return; _t += dt; var v = Vector2.Zero;
 		switch (_s)
 		{
+			case S.Sleep: if (Roams) v = Stroll(dt); break;
 			case S.Rise: Turn(Toward, dt, 4); if (_p.Done) _s = S.Chase; break;
 			case S.Chase:
 				if (Hero.Dead) { _p.Play("idle_zombie"); break; } var w = Way(); v = w * Speed; Turn(w, dt); _p.Play(v == Vector2.Zero ? "idle_zombie" : _run, Speed / (_run == "zombie_run" ? 3.2f : 1.1f));
@@ -77,6 +80,14 @@ public partial class Infected : Foe
 			case S.Reel: if (_t > 0.32f) _s = S.Chase; break;
 		}
 		Move(v, dt); _p.Rotation = new(0, Snap(Face), 0); _p.Tick(dt);
+	}
+	/// <summary>straight on along the corridor, a while of staring at nothing, then on, or back if there is no other way</summary>
+	private Vector2 Stroll(float dt)
+	{
+		if ((_pause -= dt) > 0) { _p.Play("idle_zombie"); return Vector2.Zero; }
+		if (_goal is { } g) { var to = new Vector2(g.X + 0.5f, g.Y + 0.5f) - At; if (to.Length() > 0.25f && _pause > -12) { Turn(to, dt, 4); _p.Play("zombie_walk", 0.7f); return to.Normalized() * 0.8f; } _goal = null; _pause = Game.Dice.Range(1.5f, 5); return Vector2.Zero; }
+		bool Fit(Cell c) => Game.Lab.Hallway(c) && Game.Lab.Floor(c) == Game.Lab.Floor(Cell); var ways = Cell.Sides.Where(s => Fit(Cell + s)).ToList(); if (ways.Count > 1) ways.RemoveAll(s => s.X == -_beat.X && s.Y == -_beat.Y); if (ways.Count == 0) { _pause = 4; return Vector2.Zero; }
+		_beat = ways.Contains(_beat) && Game.Dice.Chance(0.75f) ? _beat : Game.Dice.Pick(ways); var end = Cell; for (var i = Game.Dice.Int(4, 11); i > 0 && Fit(end + _beat); i--) end += _beat; _goal = end; _pause = 0; return Vector2.Zero;
 	}
 	public override void Hurt(Hit h) { base.Hurt(h); if (!Dead && _s != S.Rise && h.Force >= 4.5f) { _s = S.Reel; _t = 0; _p.Play("hit_front", 1.6f, false, true); } }
 	protected override void Die(Hit h)
@@ -150,45 +161,89 @@ public partial class Nest : Foe
 	}
 }
 
-/// <summary>Patient Zero. The Gaper from BadMonsters, and worse for having been studied.</summary>
-public partial class Boss : Foe
+/// <summary>What waits in Containment Zero: <see cref="PatientZero"/> or <see cref="Dreamer"/>, in turns.</summary>
+public abstract partial class Boss : Foe
 {
-	private Puppet _p = null!; private enum S { Sleep, Roar, Walk, Bite, Smash, Leap, Spit } private S _s; private float _t, _rest = 2, _spit; private bool _hit; private Vector2 _from, _to; private int _phase = 1;
-	protected override float Sight => 10; protected override float Blink => 0.02f; public override bool Rooted => true;
-	public override void Begin()
-	{
-		MaxHp = Hp = 1500 * Game.Tough; Radius = 1.15f; Tall = 3; Worth = 40; Speed = 2.1f; _p = Puppet.Create("res://assets/monsters/patient_zero.glb", new(0.45f, 0.3f, 1f, 0.7f)); AddChild(_p); Skin(_p.Skins); _p.Play("Sleep"); Position = Foot; AddChild(new OmniLight3D { Position = new(0, 4.2f, 1.6f), LightColor = new(0.75f, 0.5f, 1f), LightEnergy = 4.5f, OmniRange = 6.5f, LightVolumetricFogEnergy = 0.2f });
-	}
+	/// <summary>`Room` is what the sign on its door says</summary>
+	public abstract string Title { get; } public abstract string Room { get; } public abstract string Epitaph { get; }
+	protected Puppet Body = null!; protected int Phase = 1; protected override float Sight => 13; protected override float Blink => 0.02f; public override bool Rooted => true;
+	protected void Build(string model, float hp, Color rim, Color light) { MaxHp = Hp = hp * Game.Tough; Worth = 40; Body = Puppet.Create(model, rim); AddChild(Body); Skin(Body.Skins); Body.Play("Sleep"); Position = Foot; AddChild(new OmniLight3D { Position = new(0, 4.2f, 1.6f), LightColor = light, LightEnergy = 4.5f, OmniRange = 7, LightVolumetricFogEnergy = 0.2f }); }
 	protected override void Woken() { Game.Boss = this; Roar(); }
-	private void Roar() { Hero.Scare(0.15f); _s = S.Roar; _hit = false; _p.Play("Roar", 1.25f, false, true); }
+	protected abstract void Roar();
+	protected void Quake(Vector2 at, float r, float damage)
+	{
+		Game.Smash(at, r, damage * Game.Mean, this); Game.View.Shake(1); Sfx.Play("boom", -4, 0.9f); Game.Bits.Splinters(Game.On(at, 0.2f), 26, [new(0.25f, 0.27f, 0.3f), new(0.4f, 0.1f, 0.2f)], 7); Game.World.Stains.Add(at, r, 2, 0.6f); Game.Flash(Game.On(at, 1), new(1f, 0.5f, 0.3f), 7, 9, 0.25f); if (Phase > 1) for (var i = 0; i < 6; i++) Game.Shoot(at, Vector2.Right.Rotated(i * Mathf.Tau / 6) * 4.5f, 14 * Game.Mean, Eldritch.Mind, 0.15f);
+	}
+	public override void Hurt(Hit h) => base.Hurt(h with { Force = 0 });
+	protected override void Die(Hit h) { base.Die(h); Position = Foot; Body.Play("Death", 1, false, true); Sfx.Play("scream", 3, 0.35f); Game.Freeze(0.35f); Game.View.Shake(1); Game.Bury(this, Body); Game.Won(this); }
+}
+
+/// <summary>
+/// The old one from BadMonsters. It never hurries: it walks, and the floor does the rest. From afar it dreams tentacles up under the hero and
+/// sends slow, seeking thoughts; near it, everything on its face reaches out. Being looked at by it costs sanity.
+/// </summary>
+public partial class Dreamer : Boss
+{
+	public override string Title => "THE DREAMER"; public override string Room => "THE SLEEPING CELL"; public override string Epitaph => "IT WILL DREAM OF YOU NOW";
+	private enum S { Sleep, Roar, Walk, Claw, Fists, Face, Summon } private S _s; private float _t, _rest = 2.5f, _next; private bool _hit; private Vector2 _to; private int _count;
+	public override void Begin() { Radius = 1.3f; Tall = 4.2f; Speed = 1.9f; Build("res://assets/monsters/dreamer.glb", 1700, new(0.2f, 0.9f, 0.65f, 0.6f), new(0.45f, 1f, 0.75f)); }
+	protected override void Roar() { Hero.Scare(0.2f); _s = S.Roar; _hit = false; Body.Play("Roar", 1, false, true); }
+	private void Do(S s, string clip, float speed) { _s = s; _t = 0; _hit = false; _count = 0; Body.Play(clip, speed, s == S.Summon, true); }
+	private bool Lands(string clip, float at) { if (_hit || Body.Part * Body.Length(clip) < at) return false; return _hit = true; }
 	public override void Tick(float dt)
 	{
-		base.Tick(dt); if (Dead) return; _t += dt; _rest -= dt; var v = Vector2.Zero; if (!Awake) { _p.Tick(dt); return; }
+		base.Tick(dt); if (Dead) return; _t += dt; _rest -= dt; var v = Vector2.Zero; if (!Awake) { Body.Tick(dt); return; } var wild = Phase > 1;
+		if (!Hero.Dead && Hero.Aim.Dot(-Toward) > 0.8f && Eyes(Hero)) Hero.Scare(0.007f * dt); // don't look
+		switch (_s)
+		{
+			case S.Roar: Turn(Toward, dt, 2); if (Lands("Roar", 0.899f)) { Sfx.Play("scream", 2, 0.3f); Sfx.Play("screech", -2, 0.3f); Game.View.Shake(1); if (wild) for (var i = 0; i < 8; i++) Game.Erupt(At + Vector2.Right.Rotated(i * Mathf.Tau / 8) * 3.6f, 0.7f, 15 * Game.Mean); } if (Body.Done) _s = S.Walk; break;
+			case S.Walk:
+				if (Hero.Dead) { Body.Play("Eat"); break; } var w = Way(); v = w * Speed * (wild ? 1.35f : 1); Turn(w, dt, 2.5f); Body.Play("Run", v.Length() / 2.59f); if (_rest > 0) break;
+				if (Far < 3.6f) { var u = Game.Dice.Unit(); if (u < 0.4f) { Do(S.Claw, "Attack", 1); _to = At + Toward * 2.3f; Game.Warn(_to, 1.9f, 0.788f); } else if (u < 0.7f) { Do(S.Fists, "Attack2", 1); _to = At + Toward * 2; Game.Warn(_to, 3, 0.985f); } else { Do(S.Face, "Attack3", 0.8f); Game.Warn(At, 4, 0.728f / 0.8f); } }
+				else if (Far > 5.5f || Game.Dice.Chance(0.3f)) { Do(S.Summon, "Summon", 1); Sfx.Play("goo", -2, 0.4f); }
+				break;
+			case S.Claw: if (Lands("Attack", 0.788f)) { Game.Smash(_to, 1.9f, 34 * Game.Mean, this); Sfx.Play("hit", 3, 0.45f); } End(1.2f); break;
+			case S.Fists: // the blow runs on through the floor towards the hero
+				if (Lands("Attack2", 0.985f)) { Quake(_to, 3, 34); var d = (Hero.At - At).Normalized(); foreach (var turn in wild ? (float[])[-0.45f, 0, 0.45f] : [0]) for (var i = 0; i < 5; i++) Game.Erupt(At + d.Rotated(turn) * (4.6f + i * 1.7f), 0.45f + i * 0.13f, 15 * Game.Mean); } End(1.5f); break;
+			case S.Face: if (Lands("Attack3", 0.728f)) { Game.Smash(At, 4, 24 * Game.Mean, this); Hero.Scare(0.06f); Sfx.Play("goo", 0, 0.6f); Game.View.Shake(0.5f); } End(1.3f); break;
+			case S.Summon:
+				Turn(Toward, dt, 2); if (_t > 0.6f && (_next -= dt) < 0 && _count < (wild ? 7 : 5)) { _next = wild ? 0.42f : 0.55f; _count++; Game.Erupt(Hero.At + Hero.Velocity * 0.45f, 0.8f, 16 * Game.Mean); if (_count % 2 == 0) Game.Shoot(At + Toward * 1.6f, Toward.Rotated(Game.Dice.Range(-0.7f, 0.7f)) * 4.2f, 14 * Game.Mean, Eldritch.Mind, 0.2f, 1.3f); }
+				if (_t > (wild ? 4 : 4.2f)) { if (wild && Game.Actors.Count(a => a is MindEater or DeepOne && !a.Dead && a.Off(this) < 25) < 3) Game.Spawn(Game.Dice.Chance(0.5f) ? new MindEater() : new DeepOne(), At + Toward.Rotated(1.4f) * 3, true); _s = S.Walk; _rest = wild ? 1.2f : 2.2f; } break;
+		}
+		Move(v, dt); Body.Rotation = new(0, Snap(Face), 0); Body.Tick(dt); if (Phase == 1 && Hp < MaxHp * 0.5f && _s == S.Walk) { Phase = 2; Roar(); }
+	}
+	private void End(float rest) { if (!Body.Done) return; _s = S.Walk; _rest = rest * (Phase > 1 ? 0.6f : 1); }
+}
+
+/// <summary>Patient Zero. The Gaper from BadMonsters, and worse for having been studied.</summary>
+public partial class PatientZero : Boss
+{
+	public override string Title => "PATIENT ZERO"; public override string Room => "CONTAINMENT ZERO"; public override string Epitaph => "THAT WHICH IS DEAD WILL BE BILLED AGAIN";
+	private enum S { Sleep, Roar, Walk, Bite, Smash, Leap, Spit } private S _s; private float _t, _rest = 2, _spit; private bool _hit; private Vector2 _from, _to;
+	public override void Begin() { Radius = 1.15f; Tall = 3; Speed = 2.1f; Build("res://assets/monsters/patient_zero.glb", 1500, new(0.45f, 0.3f, 1f, 0.7f), new(0.75f, 0.5f, 1f)); }
+	protected override void Roar() { Hero.Scare(0.15f); _s = S.Roar; _hit = false; Body.Play("Roar", 1.25f, false, true); }
+	public override void Tick(float dt)
+	{
+		base.Tick(dt); if (Dead) return; _t += dt; _rest -= dt; var v = Vector2.Zero; if (!Awake) { Body.Tick(dt); return; }
 		switch (_s)
 		{
 			case S.Roar:
-				Turn(Toward, dt, 3); if (!_hit && _p.Part > 0.26f) { _hit = true; Sfx.Play("scream", 2, 0.4f); Sfx.Play("screech", 0, 0.4f); Game.View.Shake(1); if (_phase > 1) for (var i = 0; i < 2; i++) { var d = Vector2.Right.Rotated(i * Mathf.Pi + 0.7f); Game.Spawn(i % 2 == 0 ? new DeepOne() : new Infected(), At + d * 2.4f, true); } }
-				if (_p.Done) _s = S.Walk; break;
+				Turn(Toward, dt, 3); if (!_hit && Body.Part > 0.26f) { _hit = true; Sfx.Play("scream", 2, 0.4f); Sfx.Play("screech", 0, 0.4f); Game.View.Shake(1); if (Phase > 1) for (var i = 0; i < 2; i++) { var d = Vector2.Right.Rotated(i * Mathf.Pi + 0.7f); Game.Spawn(i % 2 == 0 ? new DeepOne() : new Infected(), At + d * 2.4f, true); } }
+				if (Body.Done) _s = S.Walk; break;
 			case S.Walk:
-				if (Hero.Dead) { _p.Play("Eat"); break; } var w = Way(); v = w * Speed * (_phase > 1 ? 1.35f : 1); Turn(w, dt, 4); _p.Play("Run", v.Length() / 4.54f); if (_rest > 0) break;
-				if (Far < 3.2f) { var smash = Game.Dice.Chance(0.45f); _s = smash ? S.Smash : S.Bite; _hit = false; _p.Play(smash ? "Attack3" : "Attack", 0.85f, false, true); _to = At + Toward * (smash ? 1.7f : 2.2f); Game.Warn(_to, smash ? 3 : 1.7f, (smash ? 1.052f : 0.709f) / 0.85f); }
-				else if (Far > 5 && Game.Dice.Chance(0.5f)) { _s = S.Leap; _t = 0; _hit = false; _from = At; _to = Hero.At; _p.Play("Leap", 1.25f, false, true); Game.Warn(_to, 2.7f, 1.086f / 1.25f + 0.28f); }
-				else { _s = S.Spit; _t = 0; _spit = 0; _p.Play("Threaten", 1.6f, false, true); }
+				if (Hero.Dead) { Body.Play("Eat"); break; } var w = Way(); v = w * Speed * (Phase > 1 ? 1.35f : 1); Turn(w, dt, 4); Body.Play("Run", v.Length() / 4.54f); if (_rest > 0) break;
+				if (Far < 3.2f) { var smash = Game.Dice.Chance(0.45f); _s = smash ? S.Smash : S.Bite; _hit = false; Body.Play(smash ? "Attack3" : "Attack", 0.85f, false, true); _to = At + Toward * (smash ? 1.7f : 2.2f); Game.Warn(_to, smash ? 3 : 1.7f, (smash ? 1.052f : 0.709f) / 0.85f); }
+				else if (Far > 5 && Game.Dice.Chance(0.5f)) { _s = S.Leap; _t = 0; _hit = false; _from = At; _to = Hero.At; Body.Play("Leap", 1.25f, false, true); Game.Warn(_to, 2.7f, 1.086f / 1.25f + 0.28f); }
+				else { _s = S.Spit; _t = 0; _spit = 0; Body.Play("Threaten", 1.6f, false, true); }
 				break;
-			case S.Bite: if (_p.Part < 0.3f) Turn(_to - At, dt, 8); if (!_hit && _p.Part * _p.Length("Attack") >= 0.709f) { _hit = true; Game.Smash(_to, 1.7f, 36 * Game.Mean, this); Sfx.Play("hit", 3, 0.5f); } End(1.1f); break;
-			case S.Smash: if (!_hit && _p.Part * _p.Length("Attack3") >= 1.052f) { _hit = true; Quake(_to, 3, 32); if (_phase > 1) for (var i = 0; i < 6; i++) Game.Erupt(Hero.At + Vector2.Right.Rotated(i * Mathf.Tau / 6) * (i == 0 ? 0 : 2.6f), 0.8f + 0.05f * i, 15 * Game.Mean); } End(1.4f); break;
+			case S.Bite: if (Body.Part < 0.3f) Turn(_to - At, dt, 8); if (!_hit && Body.Part * Body.Length("Attack") >= 0.709f) { _hit = true; Game.Smash(_to, 1.7f, 36 * Game.Mean, this); Sfx.Play("hit", 3, 0.5f); } End(1.1f); break;
+			case S.Smash: if (!_hit && Body.Part * Body.Length("Attack3") >= 1.052f) { _hit = true; Quake(_to, 3, 32); if (Phase > 1) for (var i = 0; i < 6; i++) Game.Erupt(Hero.At + Vector2.Right.Rotated(i * Mathf.Tau / 6) * (i == 0 ? 0 : 2.6f), 0.8f + 0.05f * i, 15 * Game.Mean); } End(1.4f); break;
 			case S.Leap:
 				Turn(_to - _from, dt, 8); var air = Mathf.Clamp((_t - 0.45f) / 0.68f, 0, 1); At = _from.Lerp(_to, air); (At.X, At.Y) = Game.Lab.Push(At.X, At.Y, Z, Radius); Position = new(At.X, Z + Mathf.Sin(air * Mathf.Pi) * 2.2f, At.Y); if (air >= 1 && !_hit) { _hit = true; Quake(At, 2.7f, 30); } End(1.2f); break;
 			case S.Spit:
-				Turn(Toward, dt, 5); if (_t > 0.45f && (_spit -= dt) < 0 && _t < 1.5f) { _spit = 0.34f; var n = _phase > 1 ? 2 : 1; for (var i = 0; i < n; i++) { var d = Dir(Face).Rotated((i - (n - 1) / 2f) * 0.35f + Mathf.Sin(_t * 9) * 0.5f); Game.Shoot(At + d * 1.4f, d * 5.5f, 16 * Game.Mean, Eldritch.Spit, 0.17f); } Sfx.Play("goo", -6, 1.4f); } End(1); break;
+				Turn(Toward, dt, 5); if (_t > 0.45f && (_spit -= dt) < 0 && _t < 1.5f) { _spit = 0.34f; var n = Phase > 1 ? 2 : 1; for (var i = 0; i < n; i++) { var d = Dir(Face).Rotated((i - (n - 1) / 2f) * 0.35f + Mathf.Sin(_t * 9) * 0.5f); Game.Shoot(At + d * 1.4f, d * 5.5f, 16 * Game.Mean, Eldritch.Spit, 0.17f); } Sfx.Play("goo", -6, 1.4f); } End(1); break;
 		}
-		if (_s != S.Leap) Move(v, dt); _p.Rotation = new(0, Snap(Face), 0); _p.Tick(dt); if (_phase == 1 && Hp < MaxHp * 0.5f && _s == S.Walk) { _phase = 2; Roar(); }
+		if (_s != S.Leap) Move(v, dt); Body.Rotation = new(0, Snap(Face), 0); Body.Tick(dt); if (Phase == 1 && Hp < MaxHp * 0.5f && _s == S.Walk) { Phase = 2; Roar(); }
 	}
-	private void End(float rest) { if (!_p.Done) return; _s = S.Walk; _rest = rest * (_phase > 1 ? 0.55f : 1); Position = Foot; }
-	private void Quake(Vector2 at, float r, float damage)
-	{
-		Game.Smash(at, r, damage * Game.Mean, this); Game.View.Shake(1); Sfx.Play("boom", -4, 0.9f); Game.Bits.Splinters(Game.On(at, 0.2f), 26, [new(0.25f, 0.27f, 0.3f), new(0.4f, 0.1f, 0.2f)], 7); Game.World.Stains.Add(at, r, 2, 0.6f); Game.Flash(Game.On(at, 1), new(1f, 0.5f, 0.3f), 7, 9, 0.25f); if (_phase > 1) for (var i = 0; i < 6; i++) Game.Shoot(at, Vector2.Right.Rotated(i * Mathf.Tau / 6) * 4.5f, 14 * Game.Mean, Eldritch.Mind, 0.15f);
-	}
-	public override void Hurt(Hit h) => base.Hurt(h with { Force = 0 });
-	protected override void Die(Hit h) { base.Die(h); Position = Foot; _p.Play("Death", 1, false, true); Sfx.Play("scream", 3, 0.35f); Game.Freeze(0.35f); Game.View.Shake(1); Game.Bury(this, _p); Game.Won(At); }
+	private void End(float rest) { if (!Body.Done) return; _s = S.Walk; _rest = rest * (Phase > 1 ? 0.55f : 1); Position = Foot; }
 }

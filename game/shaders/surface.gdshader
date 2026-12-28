@@ -33,7 +33,7 @@ void fragment() {
 		float layer = float(style); if (kind == 0) layer = 5.0; if (kind == 3) layer = style == 3 ? 3.0 : style == 2 ? 2.0 : 0.0; if (kind == 2 && style >= 2 && hash(floor(w.xz) + 7.7) > 0.95) layer = 4.0;
 		a = textureGrad(floor_a, vec3(wq / 4.0, layer), dx / 4.0, dy / 4.0); b = textureGrad(floor_b, vec3(wq / 4.0, layer), dx / 4.0, dy / 4.0);
 	}
-	col = a.rgb * (kind == 0 ? vec3(0.4) : mix(vec3(dot(COLOR.rgb, vec3(0.34))), COLOR.rgb, 0.8) * 2.7); float rough = clamp(a.a, 0.08, 1.0), metal = b.b * 0.85; vec2 t = b.rg * 2.0 - 1.0; vec3 bump = (right * t.x + above * t.y) * 0.9;
+	col = a.rgb * (kind == 0 ? vec3(0.4) : mix(vec3(dot(COLOR.rgb, vec3(0.34))), COLOR.rgb, 0.8) * 2.7); float rough = clamp(a.a, 0.08, 1.0), metal = b.b * 0.6; vec2 t = b.rg * 2.0 - 1.0; vec3 bump = (right * t.x + above * t.y) * 0.9;
 	if (kind == 3) { col *= 0.55; rough = max(rough, 0.6); }
 	if (side) { col *= 0.6 + 0.4 * smoothstep(0.0, 0.7, pup); }
 	if (kind == 2) {

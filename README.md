@@ -18,11 +18,12 @@ F:\Godot4.8\Godot_v4.8-stable_mono_win64_console.exe --path game
 After adding or changing assets, import once: the same command with `--headless --import`.
 
 **Keys:** WASD walk, Shift run (loud), left mouse wrench, right mouse gun (stand still to aim), 1 2 3 weapon, R reload, Space roll,
-F torch, E use, M map, V view from above, `-` and `=` volume, `[` and `]` mouse speed, F2 palette, F11 full screen, Esc options.
+F torch, E use, M map, V view from above, P depth in that view, `-` and `=` volume, `[` and `]` mouse speed, F2 palette, F11 full screen, Esc options.
 Walk against a ladder to climb it. A lift leaves when you step on, and comes when you wait beside it.
 From the editor the volume always starts at 1 of 10; a released build starts at 6 and remembers.
 
-**A level:** silence the nests, which opens Containment Zero, kill Patient Zero, take the lift down.
+**A level:** silence the nests, which opens Containment Zero, kill what lives there (Patient Zero or the Dreamer), take the lift down.
+Corridors have their own inhabitants, and some of them walk around.
 
 ## Where things are
 
@@ -37,6 +38,7 @@ From the editor the volume always starts at 1 of 10; a released build starts at 
 | `game/src/Art.cs` | Packs the drawn textures for the surface shader |
 | `game/src/Foes.cs`, `OldOnes.cs`, `LivingGear.cs`, `Tentacles.cs` | Enemies |
 | `game/src/LabWorld.cs`, `LabKit.cs`, `MeshKit.cs` | Walls, lamps and doors; furniture models built in code |
+| `game/src/Fittings.cs` | Pipes, cables, ducts, beams, wall panels, door signs, rubbish. Only to look at, nothing collides |
 | `game/src/Stains.cs`, `Splats.cs`, `Bits.cs` | Plague, ichor, burns and blood on floors; blood on walls; particles. `Marks.cs`: hand prints, scorch marks, cracks |
 | `game/src/PixelView.cs` | Small 3D picture, shown large. Fog, ambient light, both cameras |
 | `game/src/Puppet.cs` | Characters, animated at 12 pictures a second on purpose |
@@ -52,13 +54,14 @@ From the editor the volume always starts at 1 of 10; a released build starts at 
   view from above. The rules are the same in both, except that nobody can aim up or down from above (`Game.Ray`).
 - **Darkness is a rule, not a filter.** `LabWorld.Wire` decides which rooms still have power. Torch off halves how far enemies see.
 - **Noise** (`Game.Noise`) wakes enemies by walking distance: shotgun 15 tiles, pistol 11, arc cannon 9, running 5.
+- The drawn normal maps are nearly flat. `Art.Pack` makes relief and roughness stronger while loading; change it there, not in the pictures.
 - Shader mistakes don't fail the build, they turn things grey at run time. Always look at the output of `tools/play.sh`.
 
 ## Tools
 
 | | |
 |---|---|
-| `tools/play.sh <name> [options]` | Builds, lets a bot play, prints errors, puts screenshots in `shots/`. Options: `--god`, `--seed 7`, `--time 60`, `--every 5`, `--depth 3`, `--boss`, `--gore`, `--title`, `--top` |
+| `tools/play.sh <name> [options]` | Builds, lets a bot play, prints errors, puts screenshots in `shots/`. Options: `--god`, `--seed 7`, `--time 60`, `--every 5`, `--depth 3`, `--boss`, `--gore`, `--title`, `--pause`, `--top`, `--deep` (from above with perspective) |
 | `tools/release.sh` | Exports the EXE to `build/` |
 | `tools/avatarlab.cjs` | Exports the characters in `tools/cast.json` from AvatarLab |
 | `tools/weapons.mts` | Exports weapons from NoorArmory (run it there with `npx tsx`) |
